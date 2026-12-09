@@ -1,0 +1,93 @@
+# Docks des Alcools, maquette 3D : sources et hypothèses
+
+Fichier : `Maquette 3D - Docks des Alcools.html` (même dossier). Il s'ouvre dans Chrome, Edge ou Safari (iPad compris), avec une connexion internet pour charger le moteur 3D (three.js 0.170, jsDelivr). La géométrie des bâtiments et des variantes est embarquée dans le fichier (environ 3,4 Mo).
+
+Repère de la maquette : X le long du bâtiment, de la file M (sud) à la file A (nord) ; Y en travers, de la façade SNCF (0) vers l'avenue ; hauteurs comptées depuis 39,90 NGF.
+
+Établi le 09/12/2026. Mise à jour : 09/12/2026 (deuxième version).
+
+## Ce qui a changé depuis la première version
+
+1/ Les bâtiments ne sont plus redessinés à partir des plans : ils sont tirés de la maquette Revit du projet d'Ahmad (voûtes, verrières, murs, menuiseries, planchers, poteaux, poutres, escaliers, noyaux, garde-corps), soit 480 000 triangles après simplification au centimètre.
+
+2/ Les niveaux ont été corrigés d'après cette maquette : R+1 de B à 44,00 NGF (et non 42,83), mezzanines de B à 47,04, R+2 sous la voûte K-L à 48,36 ; A2 à 42,57, 45,81, 48,96 et 51,74 ; A1 à 42,57 et 45,54 ; C à 42,10. A1 occupe toute la profondeur jusqu'à A2 : le « jardin en creux » de la première version est supprimé.
+
+3/ Trame recalée : files K à D à 31,7 / 41,7 / 51,7 / 61,8 / 71,8 / 81,9 / 91,9 / 101,9 m de la file M, file L à 12,4, file A à 127,2.
+
+4/ Façades : enduit clair et tympans vitrés côté avenue, brique jaune sur A1, brique sur C, d'après la perspective du PCM3 et les photographies (la première version prenait une plaquette sombre).
+
+5/ Contexte refait : A1 et périphérique à leur position et à leur hauteur relevées, bretelle de l'A1 vers le périphérique ajoutée, chaussées de l'avenue de part et d'autre de l'A1, parvis un mètre au-dessus du trottoir.
+
+6/ Orientation : l'axe du bâtiment est pris à 8,3° à l'ouest du nord (boussole et soleil corrigés).
+
+7/ Nouvelles commandes : périphérique et A1 affichés ou masqués ; phasage (conservé, créé, démoli) ; niveaux créés affichés ou masqués ; choix du projet futur au-dessus (aucun, rooftop RDI, toit padel et basket, extension Paris Gate, hôtel). Le rooftop n'est plus affiché par défaut : il n'est pas autorisé.
+
+## Pièces exploitées, élément par élément
+
+| Élément | Pièce exploitée | Ce qui en est tiré |
+|---|---|---|
+| Bâtiments A1, A2, B, C (géométrie complète) | `T:\Ahmad\DOCKS_PARIS BASKET BALL\DOCKS_TOIT PADEL.3dm` (maquette Revit exportée, calques « Vue 3D ») ; contrôle sur `DOCKS_DALLS.3dm`, même bâtiment | maillages des voûtes, verrières, murs, murs-rideaux, portes, planchers, poteaux, poutres, escaliers, ascenseurs ; altitudes : sous-sol 36,7, parvis 39,64, RDC 39,6, niveaux listés ci-dessus |
+| Calage de la maquette d'Ahmad | même fichier : poteaux et planchers | décalage de 77,15 m le long de l'axe, 71,8 m en travers, 40,30 m en hauteur (sous-sol à 36,7 NGF, RDC à 39,6 NGF) ; files K à D retrouvées à 0,2 m près |
+| Altitudes des toitures | `7 - Etudes et intervenants\8 - SECC (...)\1- PLANS\plans EP+verrière+désenfumage.pdf` | inchangé : contrôle des noues et des clés |
+| Chiffres clés | plaquette 2025, formulaire du PCM (`00_FORMULAIRE cerfa_13411-11_PCM 2023 DEC.pdf`), notice du PCM2 (`PCM2\101-Dock_Notice archi_PCM2024 JUIN.pdf`) | ajout de la date du permis initial (23/03/2018) et des 37 places de la notice de juin 2024 à côté des 31 du formulaire |
+| Façades et teintes | `7 - Etudes et intervenants\1 - ARCHI CDP ( AHMAD)\DDA_PCM3 _JPG.jpg` (perspective depuis l'avenue) ; photographies de l'état existant dans `0 - Archives\Projet Futur\1 PC2\200202\Docks des Alcools - Présentation projet- V2.pdf` | enduit clair, tympans vitrés à meneaux, brique jaune sur A1 ; brique sur C ; quatre tours d'escalier devant la façade est de B dans l'état existant |
+| Phasage : démolitions | `2 - PC PCM AT DP\PC obtenu 2018\PROJET.zip`, plan `A1_PC27_PL MASSE DEMOLITIONS.pdf` | quatre tours d'escalier cylindriques démolies ; zones de planchers démolies repérées mais non représentées (niveau non lisible) |
+| Phasage : créations | notice architecturale du PCM (`03_NOTICE ARCHITECTURALE (recu 2024-02-06).pdf`) et notice du PCM2 | mezzanines nouvelles côté SNCF dans B, noyau neuf et mezzanine de A2, menuiseries et verrières neuves |
+| A1, périphérique, bretelle | `0 - Archives\Projet Futur\1 PC2\191120_LBSK\191119_Paris Gate SOURCE.3dm` (calques ROADS), recalé sur le bâtiment (écart moyen 0,3 m) ; notice du PCM2 : « avenue du Président Wilson surplombée par l'autoroute A1 », périphérique au contact | A1 entre 62 et 84 m de la façade SNCF, tablier à 5,5 m au sud du site, 4,2 m au milieu, 1,6 m au nord, puis tranchée ; périphérique en viaduc, dessus à 14,6 m au-dessus du RDC, 66 à 98 m au sud de la file M ; bretelle de 10 m passant à 25 à 50 m au sud de C |
+| Orientation | repère de la même maquette Libeskind | axe du bâtiment à 8,3° à l'ouest du nord |
+| Projet futur : rooftop | `11 - Valorisation\Rooftop ALCOV\1299-DDA plateforme-Faisabilite.pdf` (RDI, 17/03/2026) | inchangé, désormais en variante |
+| Projet futur : toit padel et basket 3x3 | `DOCKS_TOIT PADEL.3dm` (calques « 3D », « Default », « Proposition facade ») ; `11 - Valorisation\Padel en toiture\DOCKS_PADEL.pdf` (janvier 2026) | poutres entre voûtes, dalle dessus à 51,90 NGF de 27,3 à 104,7 m, édicules d'accès, écran côté avenue ; quatre terrains de padel 20 x 10 m, demi-terrain de basket 3x3 15 x 11 m (option avec le basket en toiture) |
+| Projet futur : extension Paris Gate | `191119_Paris Gate SOURCE.3dm` (calques EXTENSION UPDATED) ; `1 PC2\200202\Docks des Alcools - Présentation projet- V2.pdf` ; `0 - Archives\Projet Futur\14 - Images\Perspective extension validée PJ.jpg` (juin 2021) | trois barres vitrées, treillis, quatre noyaux, porte-à-faux nord et sud, jusqu'à 35 m ; 10 500 m² existants et 9 000 m² d'extension |
+| Projet futur : hôtel | `0 - Archives\Projet Futur\DDA_Faisabilité Hotel.pdf` (décembre 2023) | 103 chambres dans le bâtiment A, par niveau |
+| Abords | notice paysagère du PCM (Atelier Paul Arène, juin 2023) | inchangé ; arbres déplacés hors de l'emprise d'A1 |
+
+## Hypothèses restantes
+
+1/ Orientation : le repère de la maquette Libeskind est supposé géographique ; l'angle de 8,3° n'est pas contrôlé sur un plan cadastral.
+
+2/ Simplification : sommets regroupés à 2 cm (5 cm pour les menuiseries, garde-corps et escaliers) ; les petits profils sont adoucis. Les matériaux de la maquette Revit ne sont pas transmis par l'export : les teintes sont choisies.
+
+3/ Phasage : la maquette Revit ne porte pas les phases. Voûtes, poteaux, murs et planchers bas sont comptés conservés ; menuiseries, verrières et noyaux, créés ; les mezzanines côté SNCF, la passerelle centrale de B et la mezzanine haute de A2, créées (bouton « Niveaux créés »). Les deux voûtes démolies du lot A citées par la notice ne sont pas situées par les pièces lues.
+
+4/ Tours démolies : diamètre 6,4 m et hauteur 8,4 m estimés sur le plan PC27 et les photographies.
+
+5/ Voies : tracés et hauteurs relevés sur une maquette d'architecte de 2019, à environ 1 m près ; nombre de voies, piles, écrans et murs de soutènement schématiques ; avenue et trottoirs approchés.
+
+6/ Variante padel : le dossier présente trois options ; celle retenue place le basket 3x3 en toiture. La grille de protection côté périphérique n'est pas dessinée dans la maquette d'Ahmad : seul l'écran côté avenue est repris.
+
+7/ Variante Paris Gate : la maquette Libeskind de 2019 est antérieure à la perspective validée de 2021 ; les formes peuvent différer.
+
+8/ Variante hôtel : volume inchangé ; les plateaux éclairés signalent les niveaux occupés, pas l'implantation des chambres.
+
+9/ Contexte urbain : immeubles voisins en volumes simples, Adidas Arena en volume approché.
+
+10/ Pavillon ALCOV (27 m de diamètre) non représenté : implantation non arrêtée.
+
+## Contrôles effectués
+
+Chargement vérifié dans Chrome sans interface, au format iPad (1 180 x 820) : aucune erreur dans la console ; chaque bascule (périphérique, A1, phasage, niveaux créés, contexte, étiquettes) activée puis désactivée, chacune des cinq positions du sélecteur de projet futur, les sept vues, le mode soir et les quatre onglets. Contrôle des volumes par cartes de matériaux générées par script (vue de dessus et vues de la maquette). Second avis Gemini indisponible (quota épuisé), second avis Codex indisponible (limite d'usage) : sept images réduites (perspective du PCM3, perspective d'extension 2021, éclaté du toit padel, photographies du site, plan des démolitions de 2018) ont été examinées directement.
+
+## Audit Gemini du 09/12/2026 (version 3)
+
+Deux passes d'audit par Gemini sur captures d'écran, comparées aux pièces du permis (plan de masse A01, coupe A08, façades A09, perspective du permis modificatif, insertion PC6 du 14/06/2017).
+
+Corrigé après la première passe :
+1/ panneaux repliables, fiche du projet fermée au départ, menu fermé sous 1 280 px de large ;
+2/ commandes en trois blocs (« Points de vue », « Explorer le bâtiment », « Variantes étudiées »), libellés sans sigle ;
+3/ bouton « Accueil », aide gestuelle au premier écran, boussole qui remet le nord en haut ;
+4/ étiquettes masquées derrière un bâtiment ou en chevauchement ;
+5/ vue intérieure replacée dans la nef (elle butait sur un mur) ;
+6/ arbres plus petits, façades éclairées le soir, couleurs franches du mode « Conservé, créé, démoli », faces de coupe gris foncé.
+
+Corrigé après la seconde passe et sur demande de Mohamed :
+1/ béton clair couleur sable, la même teinte sur A1, A2 et B (mesurée sur l'insertion PC6 : entre #D9D3C7 à l'ombre et #EBE6E0 au soleil ; teinte retenue #DDD3C0) ;
+2/ vitrages ajoutés côté voies ferrées, là où la maquette de l'architecte laisse des baies ouvertes (rez-de-chaussée de la halle B, travée sud, pignon de A2) ;
+3/ « Étage par étage » : libellés en français courant, étiquettes déportées, un étage se voit seul en le touchant ;
+4/ calques (périphérique, autoroute A1, quartier, étiquettes, planchers neufs) en style discret, la couleur pleine étant réservée au point de vue et à la variante choisis ;
+5/ image recentrée dans l'espace libre quand un panneau est ouvert.
+
+Écarté, et pourquoi :
+1/ pivoter les voûtes de A1, vitrer les tympans arrière de la halle B, ajouter des lanterneaux en faîtage : ces demandes viennent des plans du permis, or les volumes de la maquette sont ceux de la maquette numérique de l'architecte (novembre 2025), plus récente ;
+2/ cote du premier étage de B à 44,26 NGF (coupe A08) au lieu de 44,00 (maquette de l'architecte) : laissé à 44,00, non tranché.
+
+Reste à parfaire (relevé par Gemini, non bloquant) : terrain coupé net en mode coupe, sol de la vue intérieure sans texture, portique caténaire devant la vue côté voies ferrées, halos sous les candélabres le soir, plateau de la variante padel trop massif.
