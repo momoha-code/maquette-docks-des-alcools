@@ -982,7 +982,7 @@ try {
     const vf = vaultFn(Xa, Xb, e, c), s0 = Xa + .3, s1 = Xb - .3;
     const pts = [[s0, -0.3], [s1, -0.3], ...arcSamples(vf, s1, s0, 28, -0.55)];
     const g = new THREE.ShapeGeometry(ptsShape(pts)), p = g.attributes.position;
-    for (let i = 0; i < p.count; i++){ const sx = p.getX(i), tt = p.getY(i); p.setXYZ(i, yw + .46, tt, -sx); }
+    for (let i = 0; i < p.count; i++){ const sx = p.getX(i), tt = p.getY(i); p.setXYZ(i, yw + .34, tt, -sx); }
     g.computeVertexNormals(); g.computeBoundingSphere();
     const m = new THREE.Mesh(g, PM.glass); m.receiveShadow = true; m.userData = { c: 'glass', p: 'n', mat: PM.glass }; groups.env.add(m); PACKM.push(m);
   }
@@ -992,31 +992,53 @@ try {
 const FACL = [];
 {
   site.updateMatrixWorld(true);
-  // façade de la halle B sur l'avenue, d'après l'insertion A10 du permis modificatif (06/2023) : par voûte, trois travées vitrées
-  // au rez-de-chaussée et à l'étage, tympan vitré, ossature béton apparente, menuiseries noires
-  const rcT = new THREE.Raycaster(), allT = PACKM.filter(m => m.parent === groups.env);
+  // Vitrages : la maquette de l'architecte porte les menuiseries mais classe les panneaux vitrés en « mur » ou les laisse vides.
+  // On pose le verre juste derrière ses menuiseries, sans rien redessiner (façades A09 et insertion A10 du permis modificatif).
+  const rcT = new THREE.Raycaster(), solT = PACKM.filter(m => m.parent === groups.env && !['glass', 'mull', 'rail', 'skyl'].includes(m.userData.c));
   const mu = new Inst(unitBox, PM.mull, false, false);
-  const pane = (pts, y) => { const g = new THREE.ShapeGeometry(ptsShape(pts)), p = g.attributes.position; for (let i = 0; i < p.count; i++){ const sx = p.getX(i), tt = p.getY(i); p.setXYZ(i, y, tt, -sx); } g.computeVertexNormals(); g.computeBoundingSphere(); const m = new THREE.Mesh(g, PM.glass); m.receiveShadow = true; m.userData = { c: 'glass', p: 'n', mat: PM.glass }; groups.env.add(m); PACKM.push(m); };
-  const vbar = (X, y, t0, t1, w) => mu.add(S(X, y, (t0 + t1) / 2), new V3(.07, t1 - t0, w || .06));
-  const hbar = (X0, X1, y, t) => mu.add(S((X0 + X1) / 2, y, t), new V3(.07, .06, X1 - X0));
+  const addPane = (g) => { g.computeVertexNormals(); g.computeBoundingSphere(); const m = new THREE.Mesh(g, PM.glass); m.receiveShadow = true; m.userData = { c: 'glass', p: 'n', mat: PM.glass }; groups.env.add(m); PACKM.push(m); };
+  const pane = (pts, y) => { const g = new THREE.ShapeGeometry(ptsShape(pts)), p = g.attributes.position; for (let i = 0; i < p.count; i++){ const sx = p.getX(i), tt = p.getY(i); p.setXYZ(i, y, tt, -sx); } addPane(g); };
+  const hitY = (X, t, from, dir) => { rcT.set(W(X, from, t), new V3(dir, 0, 0)); rcT.far = 45; const h = rcT.intersectObjects(solT, false); return h.length ? from + dir * h[0].distance : null; };
+  // panneaux opaques de l'architecte à la place des vitrages : retirés, puis le verre est posé derrière ses menuiseries
+  const MV = []; for (const m of PACKM){ if (m.userData.c !== 'mull' || m.parent !== groups.env) continue; const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) MV.push([-p.getZ(i), p.getX(i), p.getY(i)]); }
+  const cull = pred => { for (const m of PACKM){ if (m.userData.c !== 'wall' && m.userData.c !== 'wallA1') continue; if (m.parent !== groups.env) continue; const p = m.geometry.attributes.position, ix = m.geometry.index.array, keep = []; let cut = 0;
+      for (let i = 0; i < ix.length; i += 3){ const A = [-p.getZ(ix[i]), p.getX(ix[i]), p.getY(ix[i])], B = [-p.getZ(ix[i + 1]), p.getX(ix[i + 1]), p.getY(ix[i + 1])], C = [-p.getZ(ix[i + 2]), p.getX(ix[i + 2]), p.getY(ix[i + 2])];
+        if (pred(A, B, C)) cut++; else keep.push(ix[i], ix[i + 1], ix[i + 2]); }
+      if (cut){ m.geometry.setIndex(new THREE.BufferAttribute(new Uint16Array(keep), 1)); } } };
+  const flatY = (A, B, C) => { const ux = B[0] - A[0], uy = B[1] - A[1], ut = B[2] - A[2], vx = C[0] - A[0], vy = C[1] - A[1], vt = C[2] - A[2]; const nx = uy * vt - ut * vy, ny = ut * vx - ux * vt, nt = ux * vy - uy * vx; return Math.abs(ny) > .9 * Math.hypot(nx, ny, nt); };
+  // 1. halle B sur l'avenue : un vitrage par voûte, l'ossature béton reste devant
+  const baysE = [];
   for (const [Xa, Xb, e, c] of [[GX.L, GX.K, KL_E, KL_C], [GX.K, GX.J, B_E, B_C], [GX.J, GX.I, B_E, B_C], [GX.I, GX.H, B_E, B_C], [GX.H, GX.G, B_E, B_C], [GX.G, GX.F, B_E, B_C], [GX.F, GX.E, B_E, B_C], [GX.E, GX.D, B_E, B_C]]){
-    let yf = 0;
-    for (const fx of [.2, .35, .5, .65, .8]) for (const t of [2, 6, e + 1]){ rcT.set(W(Xa + (Xb - Xa) * fx, 60, t), new V3(-1, 0, 0)); rcT.far = 45; const hit = rcT.intersectObjects(allT, false); if (hit.length){ const y = 60 - hit[0].distance; if (y > 24 && y < 28 && y > yf) yf = y; } }
-    if (!yf) continue;
-    const yg = yf + .05, ym = yf + .1, vf = vaultFn(Xa, Xb, e, c);
-    const pier = .5, post = .36, w3 = (Xb - Xa - 2 * pier - 2 * post) / 3;
-    for (let k = 0; k < 3; k++){
-      const s0 = Xa + pier + k * (w3 + post), s1 = s0 + w3;
-      for (const [t0, t1] of [[.12, 3.7], [4.5, e - .15]]){
-        pane([[s0, t0], [s1, t0], [s1, t1], [s0, t1]], yg);
-        const nd = Math.max(2, Math.round(w3 / 1.05)); for (let i = 0; i <= nd; i++) vbar(s0 + w3 * i / nd, ym, t0, t1, i === 0 || i === nd ? .1 : .055);
-        hbar(s0, s1, ym, t0 + .04); hbar(s0, s1, ym, t1 - .04); hbar(s0, s1, ym, t0 + (t1 - t0) * .68);
-      }
+    let yr = 99;
+    for (const fx of [.17, .3, .5, .7, .83]) for (const t of [5.6, 6.6, 7.6]){ const y = hitY(Xa + (Xb - Xa) * fx, t, 60, -1); if (y !== null && y > 24 && y < 28 && y < yr) yr = y; }
+    if (yr > 90) continue;
+    let ym = yr; for (const v of MV) if (v[0] > Xa && v[0] < Xb && v[1] > yr - .3 && v[1] < yr + .3 && v[1] < ym) ym = v[1];
+    baysE.push([Xa, Xb, e, c, yr, ym]);
+  }
+  cull((A, B, C) => { for (const [Xa, Xb, , , yr] of baysE){ if ([A, B, C].every(v => v[0] > Xa + .05 && v[0] < Xb - .05 && v[1] > yr - .25 && v[1] < yr + .12 && v[2] > .05 && v[2] < 14)) return flatY(A, B, C); } return false; });
+  for (const [Xa, Xb, e, c, yr, ym] of baysE){ const vf = vaultFn(Xa, Xb, e, c), s0 = Xa + .25, s1 = Xb - .25; pane([[s0, .1], [s1, .1], ...arcSamples(vf, s1, s0, 28, -0.5)], ym - .012); }
+  // 2. bâtiment A1 sur l'avenue (façade 03) : un vitrage derrière chaque châssis, repéré sur les menuiseries
+  {
+    const V = MV.filter(v => v[0] > 91.5 && v[0] < 127.6 && v[1] > 50.6 && v[1] < 54.5), rects = [];
+    for (const [ta, tb] of [[-0.5, 3.9], [3.9, 9.0], [9.0, 12]]){
+      const R = V.filter(v => v[2] >= ta && v[2] < tb).sort((p, q) => p[0] - q[0]); let cl = [];
+      const flush = () => { if (cl.length >= 8){ const x0 = cl[0][0], x1 = cl[cl.length - 1][0]; if (x1 - x0 >= .5){ let t0 = 1e9, t1 = -1e9, ya = 1e9, yb = 1e9; for (const v of cl){ t0 = Math.min(t0, v[2]); t1 = Math.max(t1, v[2]); if (v[0] < x0 + .25) ya = Math.min(ya, v[1]); if (v[0] > x1 - .25) yb = Math.min(yb, v[1]); } rects.push([x0, x1, t0, t1, ya, yb, ta >= 9]); } } cl = []; };
+      for (const v of R){ if (cl.length && v[0] - cl[cl.length - 1][0] > .65) flush(); cl.push(v); } flush();
     }
-    const a0 = Xa + pier + .15, a1 = Xb - pier - .15, tb = e + .32;
-    pane([[a0, tb], [a1, tb], ...arcSamples(vf, a1, a0, 28, -0.62)], yg);
-    hbar(a0, a1, ym, tb + .04);
-    const nt = Math.round((a1 - a0) / 1.1); for (let i = 1; i < nt; i++){ const s = a0 + (a1 - a0) * i / nt, top = vf.t(s) - .64; if (top > tb + .3) vbar(s, ym, tb, top, Math.abs(s - (Xa + Xb) / 2) < .6 ? .16 : .055); }
+    cull((A, B, C) => { for (const [x0, x1, t0, t1, ya, yb] of rects){ const yl = Math.min(ya, yb) - .35, yh = Math.max(ya, yb) + .45; if ([A, B, C].every(v => v[0] > x0 - .06 && v[0] < x1 + .06 && v[2] > t0 - .06 && v[2] < t1 + .06 && v[1] > yl && v[1] < yh)) return flatY(A, B, C); } return false; });
+    for (const [x0, x1, t0, t1, ya0, yb0, lun] of rects){ const tm = lun ? t0 + .15 : (t0 + t1) / 2; const face = (X, yMin) => { const y = hitY(X, tm, 80, -1); return (y !== null && y > yMin - .12 && y < yMin + .5) ? y + .02 : yMin - .012; }; const fa = face(x0 + .2, ya0), fb = face(x1 - .2, yb0), sl = (fb - fa) / Math.max(.2, x1 - x0 - .4), ya = fa - sl * .2, yb = fb + sl * .2; const g = new THREE.BufferGeometry(); let P;
+      if (!lun) P = [S(x0, ya, t0), S(x1, yb, t0), S(x1, yb, t1), S(x0, ya, t1)];
+      else { P = [S((x0 + x1) / 2, (ya + yb) / 2, t0)]; for (let i = 0; i <= 12; i++){ const an = Math.PI * i / 12, f = (1 + Math.cos(an)) / 2; P.push(S(x0 + (x1 - x0) * f, ya + (yb - ya) * f, t0 + Math.sin(an) * (t1 - t0))); } }
+      g.setAttribute('position', new THREE.Float32BufferAttribute(P.flatMap(v => v.toArray()), 3));
+      const idx = []; if (!lun) idx.push(0, 1, 2, 0, 2, 3); else for (let i = 1; i < P.length - 1; i++) idx.push(0, i, i + 1);
+      g.setIndex(idx); addPane(g); }
+  }
+  // 3. côté voies ferrées (façade 01) : montants des baies du rez-de-chaussée, derrière le mur
+  for (const [Xa, Xb] of [[GX.L, GX.K], [GX.K, GX.J], [GX.J, GX.I], [GX.I, GX.H], [GX.H, GX.G], [GX.G, GX.F], [GX.F, GX.E], [GX.E, GX.D]]){
+    let yw = null; for (const t of [3.9, 8.6, 6]) for (const fx of [.5, .12, .88]){ if (yw !== null) break; const y = hitY(Xa + (Xb - Xa) * fx, t, -12, 1); if (y !== null && y < 2) yw = y; }
+    if (yw === null) continue;
+    const n = Math.round((Xb - Xa) / .95); for (let i = 1; i < n; i++) mu.add(S(Xa + (Xb - Xa) * i / n, yw + .1, 1.95), new V3(.06, 3.5, .055));
+    for (const t of [.25, 2.75, 3.65]) mu.add(S((Xa + Xb) / 2, yw + .1, t), new V3(.06, .06, Xb - Xa - .5));
   }
   mu.build(groups.env);
   // toitures de A1 et A2 en couverture sombre (insertions A10.1 et A10.4), celles de la halle B restent claires

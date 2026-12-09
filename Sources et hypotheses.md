@@ -104,3 +104,13 @@ Sources ajoutées : insertions du permis modificatif de juin 2023 (`2 - PC PCM A
 6/ Quartier, d'après la vue aérienne : hôtels au sud-est, bâtiments bas en face, cimetière parisien de La Chapelle à l'est ; voisins en gris pour laisser ressortir le projet.
 
 Non repris : la façade de A1 sur l'avenue (trame de fenêtres régulière sur l'insertion A10.1) reste celle de la maquette de l'architecte ; l'immeuble blanc à toit rouge au nord, la bretelle et le tracé courbe du périphérique visibles sur A10.1 restent approchés.
+
+## Version 5 du 10/12/2026 (audit des façades contre la planche A09 du permis modificatif)
+
+Constat : la maquette numérique de l'architecte porte les menuiseries mais pas les verres. Sur l'avenue, chaque vitrage y est un panneau classé « mur » ; côté voies ferrées, les baies du rez-de-chaussée sont vides. La version 4 avait superposé une seconde grille de menuiseries à celle de l'architecte : retirée.
+
+1/ Halle B sur l'avenue (façade 02, insertion A10) : panneaux opaques retirés, verre posé derrière les menuiseries de l'architecte, sur les deux niveaux et dans le tympan de chaque voûte ; l'ossature béton et les jonctions entre voûtes restent celles de l'architecte.
+2/ Bâtiment A1 sur l'avenue (façade 03) : bandeaux vitrés sur deux niveaux et lunettes sous les voûtes, posés au nu du mur derrière les menuiseries.
+3/ Côté voies ferrées (façade 01) : rez-de-chaussée vitré avec montants, étage vitré ; les tympans des voûtes de B y restent pleins, comme sur la façade 01 et l'insertion A10.4.
+
+Reste à reprendre : quelques panneaux du rez-de-chaussée de la halle B sur l'avenue encore opaques ; sol de la vue intérieure bleuté ; portes non figurées côté voies ferrées ; pignon ouest de A2 (fenêtres hautes du tympan) simplifié.
