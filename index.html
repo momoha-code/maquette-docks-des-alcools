@@ -355,8 +355,8 @@ const M = {
   rail:     std({ color:0x8d8a86, roughness:.35, metalness:.8 }),
   ground:   std({ map:T.ground, roughness:1 }),
   viaduct:  std({ color:0xb4b0a8, roughness:.9 }),
-  nbr:      std({ color:0xd6d2ca, roughness:.95 }),
-  nbrPlain: std({ color:0xcfccc5, roughness:.95 }),
+  nbr:      std({ color:0xbdb8ae, roughness:.95 }),
+  nbrPlain: std({ color:0xaeaaa2, roughness:.95 }),
   arena:    std({ map:T.fins, roughness:.8 }),
   arenaRoof:std({ color:0x7d9466, roughness:.95 }),
   planter:  std({ color:0x2c2d2f, roughness:.6, metalness:.35 }),
@@ -367,7 +367,7 @@ const M = {
   train:    std({ color:0xe8e9ea, roughness:.45, metalness:.3 }),
   trainBand:std({ color:0x2b4d8f, roughness:.5 }),
   skyl:     std({ color:0x3b4a55, roughness:.15, metalness:.4 }),
-  glass:    new THREE.MeshPhysicalMaterial({ color:0x1d2a35, metalness:.1, roughness:.08, clearcoat:.35, clearcoatRoughness:.08, transparent:true, opacity:.84, envMapIntensity:.7 }),
+  glass:    new THREE.MeshPhysicalMaterial({ color:0x6f93ad, metalness:.6, roughness:.04, clearcoat:1, clearcoatRoughness:.03, transparent:true, opacity:.84, envMapIntensity:1.9 }),
   glassRoof:new THREE.MeshPhysicalMaterial({ color:0x6a8090, metalness:.1, roughness:.05, clearcoat:1, transparent:true, opacity:.55, side:THREE.DoubleSide, envMapIntensity:1.4 }),
   glassRail:new THREE.MeshPhysicalMaterial({ color:0xc9dde4, roughness:.05, transparent:true, opacity:.26, side:THREE.DoubleSide, depthWrite:false }),
   lamp:     std({ color:0x2a2b2d, emissive:0xffd9a0, emissiveIntensity:0, roughness:.4 }),
@@ -666,7 +666,7 @@ function buildLandscape(){
   trees.push([1.8, 5.6, -0.1, 'big', 1.2]);
   for (const p of [[-2.8, 8.2], [1.8, 8.9], [7.6, 1.6], [9.6, 5.0], [-3.3, 5.4], [5.0, 8.7]]) trees.push([p[0], p[1], -0.1, 'mid', .9 + rand() * .15]);
   // arbres du parvis : 11 de grand développement, 10 moyens, 9 petits
-  const bigX = [17.0, 23.5, 30.5, 44.0, 51.0, 57.5, 62.6, 71.0, 77.5, 83.5, 91.0];
+  const bigX = [17.0, 23.5, 30.5, 44.0, 51.0, 57.5, 61.0, 73.0, 78.5, 84.0, 91.0];
   for (const X of bigX) trees.push([X, ylim(X) - 1.6, -0.1, 'big', 1.0 + rand() * .15]);
   for (const X of [GX.K, GX.J, GX.I, 66.9 - 4.0, GX.G, GX.F, GX.E, 16.2, 22.0, 96.4]) trees.push([X + (X === 96.4 ? 0 : 0.5), X === 96.4 ? 28.6 : 28.6, -0.18, 'mid', .85 + rand() * .2]);
   for (const p of [[27.5, 39.0], [33.0, 37.5], [57.0, 34.5], [60.5, 38.5], [74.5, 39.8], [79.5, 36.8], [86.8, 35.5], [93.5, 28.0], [89.6, 44.5]]) trees.push([p[0], p[1], -0.1, 'small', .9 + rand() * .2]);
@@ -706,11 +706,11 @@ function buildVegetation(treeList, shrubList, peopleList, bulbList, parent){
   const crowns = [crownGeo(3, 'round'), crownGeo(11, 'round'), crownGeo(19, 'pine')];
   const ti = new Inst(trunk, M.trunk, true, true);
   const ci = crowns.map(g => new Inst(g, M.crown, true, true));
-  const greens = ['#5d7d3b', '#6c8a43', '#4f6f37', '#738f4a', '#587a42', '#66803c'].map(c => new THREE.Color(c));
+  const greens = ['#7fa457', '#8db463', '#739a4f', '#9abd70', '#82a95c', '#8aae5e'].map(c => new THREE.Color(c));
   const cr = rng(77);
   for (const [X, Y, t0, type, sc] of all){
     const P = { big: [5.2, 3.6, 4.6], mid: [3.4, 2.4, 3.1], small: [2.3, 1.55, 2.1], pot: [1.6, 1.1, 1.5] }[type];
-    const k = sc || 1, th = P[0] * k * 1.12, rad = P[1] * k * .58, ch = P[2] * k * .8;
+    const k = sc || 1, th = P[0] * k * 1.12, rad = P[1] * k * .5, ch = P[2] * k * .8;
     ti.add(S(X, Y, t0), new V3(k * (type === 'big' ? 1.6 : 1), th + ch * .3, k * (type === 'big' ? 1.6 : 1)));
     const idx = type === 'small' && cr() < .4 ? 2 : (cr() < .5 ? 0 : 1);
     ci[idx].add(S(X, Y, t0 + th + ch * .45), new V3(rad, ch * .62, rad), cr() * 6.28, greens[Math.floor(cr() * greens.length)]);
@@ -841,7 +841,7 @@ function buildContext(){
   // immeubles voisins (volumes schématiques ; l'immeuble de logements au nord est visible sur les vues aériennes)
   const nb = [
     [127.6, 141, 30, 53.4, 16.5, 'nbrPlain'], [127.6, 168, 0, 30, 10.5, 'nbrPlain'], [168, 214, 2, 40, 14, 'nbr'], [214, 270, 0, 44, 9, 'nbrPlain'], [270, 330, 4, 46, 18, 'nbr'],
-    [-120, 20, 104, 132, 13, 'nbr'], [30, 110, 106, 134, 15, 'nbr'], [120, 200, 104, 130, 12, 'nbr'], [210, 300, 104, 136, 16, 'nbr'],
+    [-60, -42, 108, 190, 21, 'nbr'], [-36, -20, 108, 172, 18, 'nbr'], [0, 20, 106, 200, 9, 'nbrPlain'], [28, 48, 112, 250, 8, 'nbr'], [62, 80, 110, 290, 10, 'nbrPlain'], [96, 114, 150, 215, 7, 'nbrPlain'], [120, 200, 104, 130, 12, 'nbr'], [210, 300, 104, 136, 16, 'nbr'],
     [-120, 40, 140, 190, 28, 'nbr'], [60, 180, 142, 196, 19, 'nbr'],
     [-150, -210, -110, -150, 38, 'nbr'], [-150, -230, -20, 60, 24, 'nbr'], [-160, -250, 80, 150, 22, 'nbr'], [-400, -460, 40, 130, 23, 'nbr'], [-140, -200, 180, 240, 25, 'nbr']
   ];
@@ -988,6 +988,62 @@ try {
   }
 }
 
+/* ------------------------------ tympans vitrés côté avenue, entrée principale, éclairage de façade, quartier ------------------------------ */
+const FACL = [];
+{
+  site.updateMatrixWorld(true);
+  // façade de la halle B sur l'avenue, d'après l'insertion A10 du permis modificatif (06/2023) : par voûte, trois travées vitrées
+  // au rez-de-chaussée et à l'étage, tympan vitré, ossature béton apparente, menuiseries noires
+  const rcT = new THREE.Raycaster(), allT = PACKM.filter(m => m.parent === groups.env);
+  const mu = new Inst(unitBox, PM.mull, false, false);
+  const pane = (pts, y) => { const g = new THREE.ShapeGeometry(ptsShape(pts)), p = g.attributes.position; for (let i = 0; i < p.count; i++){ const sx = p.getX(i), tt = p.getY(i); p.setXYZ(i, y, tt, -sx); } g.computeVertexNormals(); g.computeBoundingSphere(); const m = new THREE.Mesh(g, PM.glass); m.receiveShadow = true; m.userData = { c: 'glass', p: 'n', mat: PM.glass }; groups.env.add(m); PACKM.push(m); };
+  const vbar = (X, y, t0, t1, w) => mu.add(S(X, y, (t0 + t1) / 2), new V3(.07, t1 - t0, w || .06));
+  const hbar = (X0, X1, y, t) => mu.add(S((X0 + X1) / 2, y, t), new V3(.07, .06, X1 - X0));
+  for (const [Xa, Xb, e, c] of [[GX.L, GX.K, KL_E, KL_C], [GX.K, GX.J, B_E, B_C], [GX.J, GX.I, B_E, B_C], [GX.I, GX.H, B_E, B_C], [GX.H, GX.G, B_E, B_C], [GX.G, GX.F, B_E, B_C], [GX.F, GX.E, B_E, B_C], [GX.E, GX.D, B_E, B_C]]){
+    let yf = 0;
+    for (const fx of [.2, .35, .5, .65, .8]) for (const t of [2, 6, e + 1]){ rcT.set(W(Xa + (Xb - Xa) * fx, 60, t), new V3(-1, 0, 0)); rcT.far = 45; const hit = rcT.intersectObjects(allT, false); if (hit.length){ const y = 60 - hit[0].distance; if (y > 24 && y < 28 && y > yf) yf = y; } }
+    if (!yf) continue;
+    const yg = yf + .05, ym = yf + .1, vf = vaultFn(Xa, Xb, e, c);
+    const pier = .5, post = .36, w3 = (Xb - Xa - 2 * pier - 2 * post) / 3;
+    for (let k = 0; k < 3; k++){
+      const s0 = Xa + pier + k * (w3 + post), s1 = s0 + w3;
+      for (const [t0, t1] of [[.12, 3.7], [4.5, e - .15]]){
+        pane([[s0, t0], [s1, t0], [s1, t1], [s0, t1]], yg);
+        const nd = Math.max(2, Math.round(w3 / 1.05)); for (let i = 0; i <= nd; i++) vbar(s0 + w3 * i / nd, ym, t0, t1, i === 0 || i === nd ? .1 : .055);
+        hbar(s0, s1, ym, t0 + .04); hbar(s0, s1, ym, t1 - .04); hbar(s0, s1, ym, t0 + (t1 - t0) * .68);
+      }
+    }
+    const a0 = Xa + pier + .15, a1 = Xb - pier - .15, tb = e + .32;
+    pane([[a0, tb], [a1, tb], ...arcSamples(vf, a1, a0, 28, -0.62)], yg);
+    hbar(a0, a1, ym, tb + .04);
+    const nt = Math.round((a1 - a0) / 1.1); for (let i = 1; i < nt; i++){ const s = a0 + (a1 - a0) * i / nt, top = vf.t(s) - .64; if (top > tb + .3) vbar(s, ym, tb, top, Math.abs(s - (Xa + Xb) / 2) < .6 ? .16 : .055); }
+  }
+  mu.build(groups.env);
+  // toitures de A1 et A2 en couverture sombre (insertions A10.1 et A10.4), celles de la halle B restent claires
+  PM.roof.vertexColors = true; PM.roof.needsUpdate = true;
+  for (const m of PACKM){ if (m.userData.c !== 'roof' || m.parent !== groups.env) continue; const p = m.geometry.attributes.position, col = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++){ const X = -p.getZ(i), Y = p.getX(i), dark = X > GX.D + .3 || (X > 91.6 && Y > 31.4); col[3 * i] = dark ? .26 : 1; col[3 * i + 1] = dark ? .27 : 1; col[3 * i + 2] = dark ? .30 : 1; }
+    m.geometry.setAttribute('color', new THREE.BufferAttribute(col, 3)); }
+  // entrée principale au milieu du parvis (plan du rez-de-chaussée du permis modificatif : « accès principal »)
+  const ye = X => ylim(X) - .05;
+  for (const X of [64.0, 69.3]) boxAt('land', 'concrete', X, X + .32, ye(X) - .32, ye(X) + .32, H_TR, 3.3);
+  boxAt('land', 'steel', 64.0, 69.62, ye(66.8) - .18, ye(66.8) + .18, 2.95, 3.3);
+  boxAt('land', 'steel', 64.3, 69.3, 25.9, 28.7, 3.25, 3.4);
+  for (const X of [64.4, 69.2]) boxAt('land', 'steel', X - .06, X + .06, 28.55, 28.67, -0.1, 3.25);
+  // éclairage de façade, le soir : une source chaude au pied de chaque trumeau
+  const fl = (X, Y, t) => { const l = new THREE.PointLight(0xffc98a, 0, 24, 2); l.position.copy(S(X, Y, t)); groups.land.add(l); FACL.push(l); };
+  for (const X of [GX.K, GX.I, GX.G, GX.E]) fl(X, 27.6, .5);
+  for (const X of [36.7, 56.7, 76.8]) fl(X, 28.2, 4.2);
+  for (const X of [98, 110, 121]) fl(X, 55.0, .6);
+  // quartier d'après la vue aérienne : cimetière parisien de La Chapelle, à l'est
+  put('ctx', 'grass', slabGeo(rectXY(-30, 150, 300, 480), null, H_TR + .05, .1));
+  const ctk = new THREE.CylinderGeometry(.14, .2, 1, 6); ctk.translate(0, .5, 0);
+  const cti = new Inst(ctk, M.trunk, false, false), cci = new Inst(crownGeo(5, 'round'), M.crown, true, true), crr = rng(41);
+  const cg = ['#5d7d3b', '#6c8a43', '#4f6f37', '#587a42'].map(c => new THREE.Color(c));
+  for (let X = -24; X < 148; X += 14) for (let Y = 306; Y < 478; Y += 15){ if (crr() < .25) continue; const k = .8 + crr() * .6, xx = X + crr() * 6, yy = Y + crr() * 6; cti.add(S(xx, yy, H_TR), new V3(1.4, 5 * k, 1.4)); cci.add(S(xx, yy, H_TR + 7.5 * k), new V3(4 * k, 3.6 * k, 4 * k), crr() * 6.28, cg[Math.floor(crr() * 4)]); }
+  cti.build(groups.ctx); cci.build(groups.ctx);
+}
+
 /* ------------------------------ variante padel et basket 3x3 (étude CDP, janvier 2026) ------------------------------ */
 // Dalle sur poutres entre voûtes (maquette d'Ahmad), quatre terrains de padel de 20 x 10 m et un demi-terrain de basket 3x3 de 15 x 11 m.
 const PAD_T = 12.07;
@@ -1098,7 +1154,7 @@ function applyMode(p){
   sun.position.copy(dir).multiplyScalar(600); sun.intensity = L('sunI'); sun.color.copy(a.sunC).lerp(b.sunC, p);
   hemi.intensity = L('hemiI'); hemi.color.copy(a.hemiS).lerp(b.hemiS, p); hemi.groundColor.copy(a.hemiG).lerp(b.hemiG, p);
   scene.fog.color.copy(a.fog).lerp(b.fog, p); renderer.toneMappingExposure = L('exp'); scene.environmentIntensity = L('env');
-  M.glassLit.emissiveIntensity = L('lit'); PM.glass.emissiveIntensity = L('lit') * 1.15; PM.mull.emissiveIntensity = L('lit') * .42; PM.skyl.emissive = PM.skyl.emissive || new THREE.Color(0); PM.skyl.emissive.set(0xffc27a); PM.skyl.emissiveIntensity = L('lit') * .2; M.glassT.emissiveIntensity = L('lit') * .9; M.lamp.emissiveIntensity = L('lamp'); M.bulb.emissiveIntensity = L('lamp') * 1.4;
+  M.glassLit.emissiveIntensity = L('lit'); PM.glass.emissiveIntensity = L('lit') * 1.15; PM.mull.emissiveIntensity = L('lit') * .12; PM.skyl.emissive = PM.skyl.emissive || new THREE.Color(0); PM.skyl.emissive.set(0xffc27a); PM.skyl.emissiveIntensity = L('lit') * .2; M.glassT.emissiveIntensity = L('lit') * .9; M.lamp.emissiveIntensity = L('lamp'); for (const l of FACL) l.intensity = L('lamp') * 7; M.bulb.emissiveIntensity = L('lamp') * 1.4;
 }
 applyMode(0); updateEnv();
 
@@ -1114,7 +1170,10 @@ label('Toit padel et basket 3x3 (étude 2026, non autorisée)', W(60, 11, 18.5),
 label('Extension Paris Gate (Studio Libeskind, non réalisée)', W(70, 12, 38.5), 'fut', ['v_gate']);
 label('Hôtel de 103 chambres (faisabilité déc. 2023)', W(110, 22, 19.5), 'fut', ['v_hotel']);
 label('4 tours d’escalier démolies', W(54, 30, 10.5), 'dem', ['demo']);
-label('Parvis-jardin', W(54, 41, 2.2), 'ctx sm', ['main']);
+label('Parvis-jardin', W(50, 38, 2.2), 'ctx sm', ['main']);
+label('Entrée principale', W(66.8, 49.5, 4.6), 'ctx', ['main']);
+label('Cimetière parisien de La Chapelle', W(60, 390, 12), 'ctx', ['ctx']);
+label('Hôtels', W(-40, 150, 24), 'ctx sm', ['ctx']);
 label('Terrasses du Midi', W(3, 5.5, 3.6), 'ctx sm', ['main']);
 label('Rampe du parking', W(38, 44, 3.4), 'ctx sm', ['main']);
 label('Avenue du Président Wilson', W(40, 57.5, 0.6), 'ctx', ['ctx']);
@@ -1135,7 +1194,7 @@ const lvlLabels = LEVELS.map((L, i) => { const o = label(L.name, W(70, 40, 0), '
 /* ------------------------------ vues ------------------------------ */
 const VIEWS = {
   aerienne:  { pos: W(-8, 138, 92), tgt: W(66, 22, 3) },
-  avenue:    { pos: W(16, 61, 9.0), tgt: W(82, 24, 6.0) },
+  avenue:    { pos: W(26, 58.5, 3.4), tgt: W(62, 25, 6.2) },
   sncf:      { pos: W(14, -62, 20), tgt: W(70, 8, 7) },
   rooftop:   { pos: W(20, 44, 30), tgt: W(70, 10, 11) },
   interieur: { pos: W(56, 7, 5.8), tgt: W(82, 20, 7.0) },

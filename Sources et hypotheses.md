@@ -91,3 +91,16 @@ Corrigé après la seconde passe et sur demande de Mohamed :
 2/ cote du premier étage de B à 44,26 NGF (coupe A08) au lieu de 44,00 (maquette de l'architecte) : laissé à 44,00, non tranché.
 
 Reste à parfaire (relevé par Gemini, non bloquant) : terrain coupé net en mode coupe, sol de la vue intérieure sans texture, portique caténaire devant la vue côté voies ferrées, halos sous les candélabres le soir, plateau de la variante padel trop massif.
+
+## Version 4 du 09/12/2026 au soir (retours de Mohamed)
+
+Sources ajoutées : insertions du permis modificatif de juin 2023 (`2 - PC PCM AT DP\PCM1\A10_PC6_INSERTION.pdf` et A10.1 à A10.4), plan du rez-de-chaussée A04 du même dossier, vue aérienne Google Maps du 09/12/2026.
+
+1/ Façade de la halle B sur l'avenue refaite d'après l'insertion A10 : par voûte, trois travées vitrées au rez-de-chaussée et à l'étage, tympan vitré, ossature béton apparente, menuiseries noires. La maquette de l'architecte y portait des panneaux classés « mur », rendus opaques.
+2/ Vitrages réfléchissants (reflet du ciel).
+3/ Soir : éclairage de façade, dix sources chaudes en pied de façade côté avenue.
+4/ Entrée principale au milieu du parvis (plan A04 : « accès principal ») : portique sur la clôture, marquise à la porte de la halle, étiquette.
+5/ Toitures de A1 et A2 en couverture sombre (insertions A10.1 et A10.4).
+6/ Quartier, d'après la vue aérienne : hôtels au sud-est, bâtiments bas en face, cimetière parisien de La Chapelle à l'est ; voisins en gris pour laisser ressortir le projet.
+
+Non repris : la façade de A1 sur l'avenue (trame de fenêtres régulière sur l'insertion A10.1) reste celle de la maquette de l'architecte ; l'immeuble blanc à toit rouge au nord, la bretelle et le tracé courbe du périphérique visibles sur A10.1 restent approchés.
