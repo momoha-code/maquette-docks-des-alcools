@@ -184,3 +184,21 @@ Interface :
 11/ visionneuse des plans : fond gris clair, taux de zoom affiché ; coupe : terrain coupé figuré sous le bâtiment.
 
 Audit Gemini de la version 10 (10/12/2026, 18 captures comparées aux planches A01, A04, A09 et aux insertions A10) : 6 points bloquants, 7 utiles, 4 mineurs. Traités : vue de l'avenue, bretelle tronquée et brisée, étage par étage, trous de A1, mares bleues, abris, portique, pergola, moiré des verrières, soir trop noir, grille du local transformateur, voisin nord, visionneuse, arbres, coupe, descentes. Non traités : menuiseries manquantes dans la maquette de l'architecte au rez-de-chaussée central de A1 (non redessinées, par règle) ; reflets de ciel nuageux sur les vitrages ; halos au sol des candélabres ; phares des voitures ; teinte brique de l'immeuble R+6 à l'est.
+
+## Version 11 du 10/12/2026 (plus aucun vitrage couleur du mur, rendu « insertion »)
+
+Vitrages :
+1/ toute baie fermée par des menuiseries et restée sans verre est vitrée automatiquement (pignon est de A2, bâtiment C, pignon sud de la halle, cour entre B et A2) ; les panneaux de mur que la maquette de l'architecte posait dans ces baies sont retirés ;
+2/ nez de dalle visibles en façade habillés d'un bandeau d'aluminium sombre (ils barraient les vitrages du premier étage d'une bande claire) ;
+3/ verre sombre et réfléchissant, qui reprend le ciel et les nuages, comme sur l'insertion A10 du permis ; verrières de toiture assombries ; menuiseries gris anthracite ;
+4/ côté voies ferrées, montants ajoutés à l'étage là où la maquette de l'architecte n'en porte pas ;
+5/ le soir : bureaux éclairés en dégradé (plafonds plus clairs), une partie des travées éteintes, verrières moins lumineuses.
+
+Rendu « insertion » :
+6/ ciel bleu dégradé avec cumulus, brume à l'horizon, crépuscule bleu et pêche le soir ; soleil du matin sur la façade de l'avenue ;
+7/ arbres au feuillage ajouré et silhouettes de passants, dessinés par programme et toujours tournés vers la caméra (aucune photographie) ; passants ajoutés sur le trottoir ;
+8/ voitures à silhouette de voiture (capot, pare-brise, roues) ;
+9/ point de vue « Insertion du permis », cadré comme la planche A10 ; les vues à hauteur d'œil s'affichent sans étiquettes ;
+10/ teintes adoucies : pelouse, bois, enrobé, immeuble voisin ; léger vignettage.
+
+Audit Gemini de la version 11 en cours de travail (18 captures comparées aux insertions A10 du permis) : 5 points bloquants, 7 utiles, 4 mineurs. Traités : baies beiges de A2, vitrages du soir, verrières, arbres et personnages flottant en coupe, cadrage de l'insertion, ciel, végétation, personnages, voitures, voisin nord. Non traités : tympans pleins de A1 (conformes à la façade 03 du permis, où seules les lunettes basses sont vitrées), petits retours de mur visibles dans quelques baies de A1, une baie très étroite du pignon est de A2, halos des candélabres et phares, texture du sol de la friche, portes sombres de la vue intérieure.
