@@ -202,3 +202,15 @@ Rendu « insertion » :
 10/ teintes adoucies : pelouse, bois, enrobé, immeuble voisin ; léger vignettage.
 
 Audit Gemini de la version 11 en cours de travail (18 captures comparées aux insertions A10 du permis) : 5 points bloquants, 7 utiles, 4 mineurs. Traités : baies beiges de A2, vitrages du soir, verrières, arbres et personnages flottant en coupe, cadrage de l'insertion, ciel, végétation, personnages, voitures, voisin nord. Non traités : tympans pleins de A1 (conformes à la façade 03 du permis, où seules les lunettes basses sont vitrées), petits retours de mur visibles dans quelques baies de A1, une baie très étroite du pignon est de A2, halos des candélabres et phares, texture du sol de la friche, portes sombres de la vue intérieure.
+
+## Version 12 du 10/12/2026 (retours de Mohamed sur téléphone : vitres noires le soir, menuiseries de A1, bac acier noir)
+
+1/ Le soir, toutes les travées sont éclairées (plus aucune vitre noire, côté avenue comme côté voies ferrées), avec une intensité variable d'une travée à l'autre.
+2/ Façade de A1 sur l'avenue : les verres droits qui passaient devant les menuiseries sont supprimés (la façade est en biais, elle garde son vitrage par travée, posé derrière les menuiseries) ; le bandeau de plancher qui barrait les baies du premier étage est habillé d'une traverse d'aluminium ; des montants au pas de 0,56 m complètent les parties de travée où la maquette de l'architecte n'en porte pas.
+3/ Toitures : bac acier noir de part et d'autre des verrières ; le soir, plus de lumière rasante orangée sur les couvertures.
+4/ Verrières : une nappe de verre lisse recouvre les lames dessinées par l'architecte, qui zébraient de loin ; sa trame reprend les pannes et chevrons ; elle laisse passer la lumière des halles le soir.
+5/ Portes dessinées en aluminium plein : vitrées. Baies étroites du pignon est de A2 : vitrées.
+6/ Soir : halo et nappe de lumière au sol sous chaque candélabre, phares et feux arrière des voitures.
+7/ Voitures espacées (plus de collision), personnages du toit padel en silhouettes, sol de la friche nuancé, vue « Étage par étage » recadrée au-dessus de la légende.
+
+Reste : la dernière travée nord de A1 (contre l'immeuble voisin) n'a que son cadre ; tympans de A1 laissés pleins, conformément à la façade 03 du permis.
