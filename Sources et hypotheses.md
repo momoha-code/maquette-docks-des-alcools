@@ -138,3 +138,14 @@ Non fait : menuiseries du pignon de A2 côté voies ferrées (un essai a été r
 4/ Arbres en bouquets de plusieurs volumes, plus légers ; ciel de jour plus bleu ; sol intérieur neutre ; étiquettes masquées aussi derrière les vitrages ; toit de tuiles de l'immeuble de logements au nord.
 
 Non fait : façades sud et ouest du bâtiment C, pignon de A2 côté voies ferrées et portes arrière de la halle B (menuiseries sans verre ou non figurées) ; verrières striées ; terrain absent en coupe.
+
+## Version 8 du 10/12/2026 (avoisinants d'après la vue aérienne)
+
+Source : vue aérienne Google Maps du 10/12/2026, centrée sur le site, à l'échelle de 2,5 pixels par mètre ; positions reportées dans le repère de la maquette (précision de quelques mètres), hauteurs estimées.
+
+1/ À l'ouest : la halle ne borde pas directement les voies. Une friche de chantier d'environ 100 m la sépare du faisceau ferroviaire, avec une voie de service courbe et un hangar à toit bleu au nord-ouest ; voies, caténaires et trains reculés d'autant.
+2/ À l'est de l'avenue : long bâtiment à toit sombre et rangée à toits rouges le long de l'avenue du Cimetière, bâtiments d'activité, hôtel au sud-est, deux bâtiments au nord-est ; volumes orientés au nord vrai.
+3/ Au nord : bâtiments bas accolés au site.
+4/ Arbres d'alignement et bosquets aux emplacements relevés.
+
+Non relevé : hauteurs réelles des voisins, détail des façades, tracé exact du périphérique et de la bretelle (repris de la maquette Libeskind de 2019).
