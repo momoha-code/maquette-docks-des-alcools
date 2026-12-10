@@ -230,3 +230,10 @@ Points vérifiés et laissés tels quels : la travée pleine à grilles de la fa
 1/ Verrières : retour aux lames de la maquette de l'architecte, comme en version 11. La nappe de verre lisse posée par-dessus en versions 12 et 13 est retirée ; elle ne sert plus que de fond de verre sombre, 0,20 m sous les lames, pour que les vides entre lames ne laissent plus voir le mur ou le ciel. Le soir, les lames éclairées de l'intérieur redonnent les rayures dorées ; le bac acier reste noir.
 2/ Candélabres de l'avenue décalés de 12 m : plus de mât au milieu de la vue « Depuis l'avenue ».
 3/ Piles du périphérique au droit de l'avenue et de l'autoroute A1 déplacées hors des voies (bord de l'avenue, terre-plein central de l'A1, trottoir).
+
+## Version 15 du 10/12/2026 (retours de Mohamed : alléger la maquette sans dégrader la qualité ; menuiseries de la partie arrondie)
+
+1/ Allègement, sans aucune perte : le fichier passe de 5,9 Mo à 3,9 Mo. La géométrie de l'architecte est la même au centimètre près (contrôle triangle par triangle), elle est seulement rangée autrement avant compression (sommets dans l'ordre d'utilisation, écarts au lieu de valeurs). Les plans du permis ne sont pas recompressés, pour rester lisibles au zoom.
+2/ Allègement à l'usage : l'image n'est recalculée que si quelque chose bouge (2 images par seconde au repos au lieu de 60) et l'ombre du soleil n'est recalculée que si autre chose que la caméra change. Moins de chauffe et de batterie sur téléphone, même rendu.
+3/ Baies cintrées de la halle (côté parvis, les huit voûtes) : le cadre courbe de l'architecte ne fait que 2 à 10 cm, en segments, et donnait un bord en dents ; il est doublé d'un cintre d'aluminium régulier de 14 cm qui suit l'intrados réel de l'arc. Le verre s'arrête maintenant dans l'épaisseur de l'arc (il dépassait de quelques centimètres au-dessus).
+4/ Vitrage automatique des autres baies : bords hauts et bas lissés sous les arcs et les rampants (ils sortaient en marches de 8 cm).
