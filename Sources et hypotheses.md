@@ -129,3 +129,12 @@ Audit Gemini (captures comparées à la planche A09, aux insertions A10 et au pl
 Écarté : déplacer l'entrée principale (elle est déjà entre les files G et H, comme le plan A04) ; supprimer le bassin (la notice paysagère le prévoit).
 
 Non fait : menuiseries du pignon de A2 côté voies ferrées (un essai a été retiré, les montants dépassaient de la voûte) ; portes à l'arrière de la halle B ; sol de la vue intérieure encore bleuté ; verrières striées ; arbres en volumes simples ; terrain non figuré en coupe ; étiquettes parfois visibles à travers un bâtiment.
+
+## Version 7 du 10/12/2026 (retours de Mohamed)
+
+1/ Bâtiment C dans la même teinte sable que les autres (il était en brique rouge) ; ses baies sur le parvis sont vitrées derrière les menuiseries de l'architecte.
+2/ Mode « Conservé, créé, démoli » retiré de l'interface (jugé sans intérêt).
+3/ Toitures : le dessus des voûtes en béton est gris foncé comme la couverture (les voûtes de A1 apparaissaient rayées clair et foncé) ; la sous-face n'est claire que vue de l'intérieur.
+4/ Arbres en bouquets de plusieurs volumes, plus légers ; ciel de jour plus bleu ; sol intérieur neutre ; étiquettes masquées aussi derrière les vitrages ; toit de tuiles de l'immeuble de logements au nord.
+
+Non fait : façades sud et ouest du bâtiment C, pignon de A2 côté voies ferrées et portes arrière de la halle B (menuiseries sans verre ou non figurées) ; verrières striées ; terrain absent en coupe.

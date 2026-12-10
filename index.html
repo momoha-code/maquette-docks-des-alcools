@@ -151,7 +151,7 @@ body.fiche #bar,body.fiche #legend,body.fiche #legend2,body.fiche #hint{right:47
     <div class="ttl">Explorer le bâtiment</div>
     <button class="btn" data-view="coupe">Coupe</button>
     <button class="btn" data-view="eclate">Étage par étage</button>
-    <button class="btn chk" id="bPha">Conservé, créé, démoli</button>
+    <button class="btn chk" id="bPha" style="display:none">Conservé, créé, démoli</button>
     <button class="btn chk on" id="bN2">Planchers neufs</button>
     <div class="ttl">Variantes étudiées</div>
     <button class="btn on" data-fut="aucun">Projet du permis</button>
@@ -324,16 +324,16 @@ T.fins = ctex(256, (g, s, r) => { g.fillStyle = '#d9d5cc'; g.fillRect(0,0,s,s); 
 T.facade = ctex(256, (g, s, r) => { g.fillStyle = '#c9c4bb'; g.fillRect(0,0,s,s); for (let y=12;y<s;y+=64) for (let x=10;x<s;x+=64){ g.fillStyle = r()<.5?'#5d6870':'#4b555d'; g.fillRect(x,y,40,30);} }, 12);
 
 /* ------------------------------ matériaux ------------------------------ */
-const CAP = { value: 0 }, WASH = { value: 0 };
+const CAP = { value: 0 }, WASH = { value: 0 }, INSIDE = { value: 0 };
 // faces tranchées en gris foncé (mode coupe) ; le soir, lumière chaude rasante sur les murs, plus forte en pied de façade
 function capify(m){
   m.side = THREE.DoubleSide;
   m.onBeforeCompile = sh => {
     sh.uniforms.uCap = CAP; sh.uniforms.uWash = m.userData.wash ? WASH : { value: 0 };
-    sh.uniforms.uUnder = { value: m.userData.under ? 1 : 0 };
+    sh.uniforms.uIn = INSIDE; sh.uniforms.uUnder = { value: m.userData.under ? 1 : 0 }; sh.uniforms.uTop = { value: m.userData.top ? 1 : 0 };
     sh.vertexShader = 'varying float vHt;\nvarying float vNy;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vHt = (modelMatrix * vec4(transformed, 1.0)).y;\n vNy = normalize(mat3(modelMatrix) * objectNormal).y;');
-    sh.fragmentShader = 'uniform float uCap;\nuniform float uWash;\nuniform float uUnder;\nvarying float vHt;\nvarying float vNy;\n' + sh.fragmentShader
-      .replace('#include <color_fragment>', '#include <color_fragment>\n if(uUnder > 0.5 && (gl_FrontFacing ? vNy < -0.05 : vNy > 0.05)) diffuseColor.rgb = vec3(0.74, 0.71, 0.64);')
+    sh.fragmentShader = 'uniform float uCap;\nuniform float uWash;\nuniform float uUnder;\nuniform float uTop;\nuniform float uIn;\nvarying float vHt;\nvarying float vNy;\n' + sh.fragmentShader
+      .replace('#include <color_fragment>', '#include <color_fragment>\n if(uUnder > 0.5 && uIn > 0.5 && cameraPosition.y < vHt - 0.3) diffuseColor.rgb = vec3(0.74, 0.71, 0.64); if(uTop > 0.5 && vHt > 4.9 && (gl_FrontFacing ? vNy > 0.3 : vNy < -0.3)) diffuseColor.rgb = vec3(0.066, 0.074, 0.085);')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(1.0, 0.72, 0.42) * uWash * (0.16 + 0.84 * (1.0 - smoothstep(0.0, 12.0, vHt)));')
       .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n if(uCap > 0.5 && !gl_FrontFacing){ gl_FragColor = vec4(0.165,0.176,0.196,1.0); }');
   };
@@ -722,7 +722,7 @@ function buildVegetation(treeList, shrubList, peopleList, bulbList, parent){
     const k = sc || 1, th = P[0] * k * 1.12, rad = P[1] * k * .5, ch = P[2] * k * .8;
     ti.add(S(X, Y, t0), new V3(k * (type === 'big' ? 1.6 : 1), th + ch * .3, k * (type === 'big' ? 1.6 : 1)));
     const idx = type === 'small' && cr() < .4 ? 2 : (cr() < .5 ? 0 : 1);
-    ci[idx].add(S(X, Y, t0 + th + ch * .45), new V3(rad, ch * .62, rad), cr() * 6.28, greens[Math.floor(cr() * greens.length)]);
+    { const gc = greens[Math.floor(cr() * greens.length)], nb = type === 'pot' ? 2 : (type === 'big' ? 6 : 5); for (let q = 0; q < nb; q++){ const an = cr() * 6.28, rr = q === 0 ? 0 : rad * (.35 + cr() * .4), sc2 = q === 0 ? .62 : .34 + cr() * .2; ci[q % 2 ? idx : (idx + 1) % 2].add(S(X + Math.cos(an) * rr, Y + Math.sin(an) * rr, t0 + th + ch * (.3 + cr() * .45)), new V3(rad * sc2 * 1.5, ch * sc2 * .9, rad * sc2 * 1.5), cr() * 6.28, gc.clone().offsetHSL(0, 0, (cr() - .5) * .08)); } }
   }
   ti.build(parent); ci.forEach(c => c.build(parent));
   const sg = new THREE.IcosahedronGeometry(1, 1); sg.scale(1, .7, 1); sg.translate(0, .45, 0);
@@ -934,9 +934,9 @@ const PM = {
   roof:   capify(flat({ color: 0x4a4d52, roughness: .8, metalness: 0 })),
   wall:   capify(flat({ color: 0xddd3c0, roughness: .9 })),
   wallA1: capify(flat({ color: 0xd9cdb2, roughness: .92 })),
-  wallC:  capify(flat({ color: 0xa4644a, roughness: .92 })),
+  wallC:  capify(flat({ color: 0xddd3c0, roughness: .92 })),
   conc:   capify(flat({ color: 0xd8ceba, roughness: .88 })),
-  slab:   capify(flat({ color: 0xd6cdbb, roughness: .92, emissive: 0x2e261c })),
+  slab:   capify(flat({ color: 0xcfc8b8, roughness: 1, emissive: 0x4a3f30, envMapIntensity: .12 })),
   stair:  capify(flat({ color: 0xc9bfab, roughness: .9 })),
   core:   capify(flat({ color: 0xbab5ab, roughness: .9 })),
   mull:   flat({ color: 0x1e2226, roughness: .3, metalness: .55, side: THREE.DoubleSide, emissive: 0xffb45e, emissiveIntensity: 0 }),
@@ -1027,21 +1027,24 @@ const FACL = [];
   cull((A, B, C) => { for (const [Xa, Xb, , , yr] of baysE){ if ([A, B, C].every(v => v[0] > Xa + .05 && v[0] < Xb - .05 && v[1] > yr - .25 && v[1] < yr + .12 && v[2] > -2.5 && v[2] < 14)) return flatY(A, B, C); } return false; });
   for (const [Xa, Xb, e, c, yr, ym] of baysE){ const vf = vaultFn(Xa, Xb, e, c), s0 = Xa + .25, s1 = Xb - .25; pane([[s0, .1], [s1, .1], ...arcSamples(vf, s1, s0, 28, -0.5)], ym - .012); }
   // 2. bâtiment A1 sur l'avenue (façade 03) : un vitrage derrière chaque châssis, repéré sur les menuiseries
-  {
-    const V = MV.filter(v => v[0] > 91.5 && v[0] < 127.6 && v[1] > 50.6 && v[1] < 54.5), rects = [];
-    for (const [ta, tb] of [[-0.5, 3.9], [3.9, 9.0], [9.0, 12]]){
+  const glazeEast = (xa, xb, ylo, yhi, rows, from) => {
+    const V = MV.filter(v => v[0] > xa && v[0] < xb && v[1] > ylo && v[1] < yhi), rects = [];
+    for (const [ta, tb, lunRow] of rows){
       const R = V.filter(v => v[2] >= ta && v[2] < tb).sort((p, q) => p[0] - q[0]); let cl = [];
-      const flush = () => { if (cl.length >= 8){ const x0 = cl[0][0], x1 = cl[cl.length - 1][0]; if (x1 - x0 >= .5){ let t0 = 1e9, t1 = -1e9, ya = 1e9, yb = 1e9; for (const v of cl){ t0 = Math.min(t0, v[2]); t1 = Math.max(t1, v[2]); if (v[0] < x0 + .25) ya = Math.min(ya, v[1]); if (v[0] > x1 - .25) yb = Math.min(yb, v[1]); } rects.push([x0, x1, t0, t1, ya, yb, ta >= 9]); } } cl = []; };
+      const flush = () => { if (cl.length >= 8){ const x0 = cl[0][0], x1 = cl[cl.length - 1][0]; if (x1 - x0 >= .5){ let t0 = 1e9, t1 = -1e9, ya = 1e9, yb = 1e9; for (const v of cl){ t0 = Math.min(t0, v[2]); t1 = Math.max(t1, v[2]); if (v[0] < x0 + .25) ya = Math.min(ya, v[1]); if (v[0] > x1 - .25) yb = Math.min(yb, v[1]); } rects.push([x0, x1, t0, t1, ya, yb, !!lunRow]); } } cl = []; };
       for (const v of R){ if (cl.length && v[0] - cl[cl.length - 1][0] > .65) flush(); cl.push(v); } flush();
     }
     cull((A, B, C) => { for (const [x0, x1, t0, t1, ya, yb] of rects){ const yl = Math.min(ya, yb) - .35, yh = Math.max(ya, yb) + .45; if ([A, B, C].every(v => v[0] > x0 - .06 && v[0] < x1 + .06 && v[2] > t0 - .06 && v[2] < t1 + .06 && v[1] > yl && v[1] < yh)) return flatY(A, B, C); } return false; });
-    for (const [x0, x1, t0, t1, ya0, yb0, lun] of rects){ const tm = lun ? t0 + .15 : (t0 + t1) / 2; const face = (X, yMin) => { const y = hitY(X, tm, 80, -1); return (y !== null && y > yMin - .12 && y < yMin + .5) ? y + .02 : yMin - .012; }; const fa = face(x0 + .2, ya0), fb = face(x1 - .2, yb0), sl = (fb - fa) / Math.max(.2, x1 - x0 - .4), ya = fa - sl * .2, yb = fb + sl * .2; const g = new THREE.BufferGeometry(); let P;
+    for (const [x0, x1, t0, t1, ya0, yb0, lun] of rects){ const tm = lun ? t0 + .15 : (t0 + t1) / 2; const face = (X, yMin) => { const y = hitY(X, tm, from, -1); return (y !== null && y > yMin - .12 && y < yMin + .5) ? y + .02 : yMin - .012; }; const fa = face(x0 + .2, ya0), fb = face(x1 - .2, yb0), sl = (fb - fa) / Math.max(.2, x1 - x0 - .4), ya = fa - sl * .2, yb = fb + sl * .2; const g = new THREE.BufferGeometry(); let P;
       if (!lun) P = [S(x0, ya, t0), S(x1, yb, t0), S(x1, yb, t1), S(x0, ya, t1)];
       else { P = [S((x0 + x1) / 2, (ya + yb) / 2, t0)]; for (let i = 0; i <= 12; i++){ const an = Math.PI * i / 12, f = (1 + Math.cos(an)) / 2; P.push(S(x0 + (x1 - x0) * f, ya + (yb - ya) * f, t0 + Math.sin(an) * (t1 - t0))); } }
       g.setAttribute('position', new THREE.Float32BufferAttribute(P.flatMap(v => v.toArray()), 3));
       const idx = []; if (!lun) idx.push(0, 1, 2, 0, 2, 3); else for (let i = 1; i < P.length - 1; i++) idx.push(0, i, i + 1);
       g.setIndex(idx); addPane(g); }
-  }
+  };
+  glazeEast(91.5, 127.6, 50.6, 54.5, [[-0.5, 3.9], [3.9, 9.0], [9.0, 12, 1]], 80);
+  // bâtiment C sur le parvis : mêmes vitrages derrière les menuiseries
+  glazeEast(-5.2, 11.6, 34.2, 36.2, [[-0.5, 2.25], [2.25, 5.3], [5.3, 8, 1]], 60);
   // 3. côté voies ferrées (façade 01) : montants des baies du rez-de-chaussée, derrière le mur
   for (const [Xa, Xb] of [[GX.L, GX.K], [GX.K, GX.J], [GX.J, GX.I], [GX.I, GX.H], [GX.H, GX.G], [GX.G, GX.F], [GX.F, GX.E], [GX.E, GX.D]]){
     let yw = null; for (const t of [3.9, 8.6, 6]) for (const fx of [.5, .12, .88]){ if (yw !== null) break; const y = hitY(Xa + (Xb - Xa) * fx, t, -12, 1); if (y !== null && y < 2) yw = y; }
@@ -1053,7 +1056,7 @@ const FACL = [];
   for (const X of [GX.K, GX.J, GX.I, GX.H, GX.G, GX.F, GX.E]){ let y = null; for (const dx of [0, .12, -.12]){ const h2 = hitY(X + dx, 5.2, 60, -1); if (h2 !== null && h2 > 24 && h2 < 28 && (y === null || h2 > y)) y = h2; } if (y === null) continue;
     mu.add(S(X, y + .09, (B_E - .3) / 2), new V3(.13, B_E - .3, .13)); mu.add(S(X, y + .12, B_E - .12), new V3(.2, .42, .42)); }
   mu.build(groups.env);
-  for (const k of ['wall', 'wallA1', 'conc']) PM[k].userData.wash = true; PM.roof.userData.under = true;
+  for (const k of ['wall', 'wallA1', 'wallC', 'conc']) PM[k].userData.wash = true; PM.roof.userData.under = true; for (const k of ['wall', 'wallA1', 'wallC', 'conc']) PM[k].userData.top = true;
   // entrée principale au milieu du parvis (plan du rez-de-chaussée du permis modificatif : « accès principal »)
   const ye = X => ylim(X) - .05;
   for (const X of [64.0, 69.3]) boxAt('land', 'concrete', X, X + .32, ye(X) - .32, ye(X) + .32, H_TR, 3.3);
@@ -1065,6 +1068,8 @@ const FACL = [];
   for (const X of [GX.K, GX.I, GX.G, GX.E]) fl(X, 27.6, .5);
   for (const X of [36.7, 56.7, 76.8]) fl(X, 28.2, 4.2);
   for (const X of [98, 110, 121]) fl(X, 55.6, 1.2).userData.k = .4;
+  // immeuble de logements au nord : toit de tuiles (insertion A10.1)
+  M.tile = std({ color: 0xa5523d, roughness: .9 }); boxAt('ctx', 'tile', 127.4, 141.2, 29.8, 53.6, 16.5, 17.4);
   // quartier d'après la vue aérienne : cimetière parisien de La Chapelle, à l'est
   put('ctx', 'grass', slabGeo(rectXY(-30, 150, 300, 480), null, H_TR + .05, .1));
   const ctk = new THREE.CylinderGeometry(.14, .2, 1, 6); ctk.translate(0, .5, 0);
@@ -1172,7 +1177,7 @@ function updateEnv(){
 }
 scene.environmentIntensity = .55;
 const MODES = {
-  day: { az: 150 - NORTH_OFF, el: 43, turb: 3.2, ray: 1.7, mie: .004, g: .82, exp: .50, sunI: 3.2, sunC: new THREE.Color(0xfff1dc), hemiI: .55, hemiS: new THREE.Color(0xcfe0ff), hemiG: new THREE.Color(0x8f826e), fog: new THREE.Color(0xc9d3dc), lit: 0, lamp: 0, env: .55 },
+  day: { az: 150 - NORTH_OFF, el: 43, turb: 2.4, ray: 2.3, mie: .004, g: .82, exp: .50, sunI: 3.2, sunC: new THREE.Color(0xfff1dc), hemiI: .55, hemiS: new THREE.Color(0xcfe0ff), hemiG: new THREE.Color(0x8f826e), fog: new THREE.Color(0xc9d3dc), lit: 0, lamp: 0, env: .55 },
   eve: { az: 296 - NORTH_OFF, el: -2.5, turb: 9.5, ray: 2.8, mie: .012, g: .94, exp: .78, sunI: 1.5, sunC: new THREE.Color(0xff9a52), hemiI: .8, hemiS: new THREE.Color(0x6f88c9), hemiG: new THREE.Color(0x4a4038), fog: new THREE.Color(0x8f8fa8), lit: 3.4, lamp: 5.0, env: .5 }
 };
 let modeP = 0, modeTarget = 0;
@@ -1342,13 +1347,14 @@ const lastCam = new V3(1e9, 0, 0), lastTgt = new V3();
 let occDirty = 0;
 function tickLabels(){
   lblF++;
+  { const X = SITE_OFF.z - camera.position.z, Y = camera.position.x - SITE_OFF.x; INSIDE.value = (camera.position.y < 15.5 && X > -5 && X < 127.5 && Y > 0 && (Y < 26 || (X > 91.5 && Y < 53.5))) ? 1 : 0; }
   if (camera.position.distanceToSquared(lastCam) > .04 || controls.target.distanceToSquared(lastTgt) > .04){ lastCam.copy(camera.position); lastTgt.copy(controls.target); occDirty = labels.length * 2; }
   if (occDirty > 0 && lblF % 2 === 0){
     occDirty--; lblI = (lblI + 1) % labels.length; const L = labels[lblI];
     if (L.rule && (L.tags.includes('main') || L.tags.includes('ctx'))){
       const p = L.o.getWorldPosition(new V3()), dir = p.clone().sub(camera.position), dist = dir.length();
       ray.set(camera.position, dir.normalize()); ray.far = dist - 2.5; ray.near = .5;
-      L.occ = groups.env.visible && ray.intersectObjects(PACKM.filter(m => m.visible && m.parent === groups.env && !['glass', 'skyl', 'rail'].includes(m.userData.c)), false).length > 0;
+      L.occ = groups.env.visible && ray.intersectObjects(PACKM.filter(m => m.visible && m.parent === groups.env && !['skyl', 'rail'].includes(m.userData.c)), false).length > 0;
     } else L.occ = false;
   }
   if (lblF % 6 !== 0) return;
@@ -1389,7 +1395,7 @@ const TABS = {
     <div class="geste"><b>Revenir au départ</b><span>bouton « Accueil », en bas</span></div>
     <div class="geste"><b>Nord en haut</b><span>toucher la boussole</span></div>
     <div class="src">À essayer</div>
-    <p>« Conservé, créé, démoli » colore ce que les travaux changent. « Planchers neufs » retire ou remet les niveaux ajoutés par le projet. « Périphérique » et « Autoroute A1 » masquent les voies pour mieux voir le site. Les variantes montrent ce qui a été étudié au-dessus du bâtiment.</p>`,
+    <p>« Planchers neufs » retire ou remet les niveaux ajoutés par le projet. « Périphérique » et « Autoroute A1 » masquent les voies pour mieux voir le site. Les variantes montrent ce qui a été étudié au-dessus du bâtiment.</p>`,
   batiments: `
     <div class="src">Bâtiment A, au nord</div>
     <p>A2 : une grande voûte de 25,5 m de portée, cinq niveaux sous la voûte. A1, sur l’avenue : trois voûtes et une demi-voûte, trois niveaux, façades en brique claire.</p>
