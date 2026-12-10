@@ -214,3 +214,13 @@ Audit Gemini de la version 11 en cours de travail (18 captures comparées aux in
 7/ Voitures espacées (plus de collision), personnages du toit padel en silhouettes, sol de la friche nuancé, vue « Étage par étage » recadrée au-dessus de la légende.
 
 Reste : la dernière travée nord de A1 (contre l'immeuble voisin) n'a que son cadre ; tympans de A1 laissés pleins, conformément à la façade 03 du permis.
+
+## Version 13 du 10/12/2026 (corrections après l'audit de la version 12 par Gemini, seize captures)
+
+1/ Façade de A1 sur l'avenue : la dernière travée nord (contre l'immeuble voisin) a ses menuiseries aux deux niveaux, comme les neuf autres.
+2/ Étiquettes : masquées aussitôt qu'un bâtiment du projet les cache (carte des hauteurs, plus de retard d'une à deux secondes) et quand elles touchent le bord de l'écran.
+3/ Verrières : nappe de verre plus fine (maille de 0,30 m) et élargie d'une maille, plus de dents claires sur les bords.
+4/ Quartier : cinq arbres relevés qui se retrouvaient sur les toits des immeubles voisins sont retirés ; le sol est prolongé aux deux bouts de la friche, le long des voies (le ciel se voyait au travers).
+5/ Avenue : les passants sont tous sur le trottoir ; plus de voiture dans l'emprise de la bretelle.
+
+Points vérifiés et laissés tels quels : la travée pleine à grilles de la façade côté voies, à droite de la file K, est conforme à la façade ouest du permis (local technique) ; les poteaux doubles de A1 aux noues des voûtes viennent de la maquette de l'architecte ; le candélabre du parvis est à 0,5 m de l'abri à vélos, il ne le traverse pas ; les arceaux en toiture du bâtiment C et la costière en segments de la première voûte sont ceux de la maquette de l'architecte.
