@@ -149,3 +149,15 @@ Source : vue aérienne Google Maps du 10/12/2026, centrée sur le site, à l'éc
 4/ Arbres d'alignement et bosquets aux emplacements relevés.
 
 Non relevé : hauteurs réelles des voisins, détail des façades, tracé exact du périphérique et de la bretelle (repris de la maquette Libeskind de 2019).
+
+## Version 9 du 10/12/2026 (plan de masse conforme au permis, plans des niveaux)
+
+Plan de masse refait d'après les planches A01 (reçue le 06/02/2024) et A04 du permis modificatif, reportées par la trame des files (précision de l'ordre de 0,5 m) :
+1/ limite de propriété et clôture en deux pans (elle était droite) ; trottoir à 0,7 m sous le parvis au lieu de 1,1 m ;
+2/ rampe du parking le long de la clôture, sous pergola, entre les files K et J, desservie par une voie depuis le portail véhicule (elle était perpendiculaire à la façade) ;
+3/ accès principal entre les files H et G : portail véhicule et portail piéton côte à côte, passerelle en bois en pente de 4 % jusqu'au dallage ;
+4/ jardin de pluie en creux de part et d'autre de la passerelle (fond à 38,40 NGF), deux mares, terrasses en bois ;
+5/ cinq abris à vélos en pergola de bois, accès secondaire au sud, accès technique, accès du quai de livraison contre le bâtiment A1 ;
+6/ dallage en pied de façade avec îlots plantés et miroirs d'eau, pelouse boisée au sud, arbres aux emplacements du plan.
+
+Plans des niveaux : bouton « Plans des niveaux » (plan de masse, sous-sol, rez-de-chaussée, 1er, 2e, 3e et 4e étages, toitures), avec zoom et déplacement. Planches A01 à A07 du permis modificatif de juin 2023, et A06 de juillet 2024 pour le 2e étage, recadrées sur le dessin, sans cartouche ni signature. En vue « Étage par étage », l'étage touché se présente vu de dessus avec son plan posé dessus (sous-sol, rez-de-chaussée, 1er étage, toitures).
