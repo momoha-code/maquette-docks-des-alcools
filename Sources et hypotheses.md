@@ -224,3 +224,8 @@ Reste : la dernière travée nord de A1 (contre l'immeuble voisin) n'a que son c
 5/ Avenue : les passants sont tous sur le trottoir ; plus de voiture dans l'emprise de la bretelle.
 
 Points vérifiés et laissés tels quels : la travée pleine à grilles de la façade côté voies, à droite de la file K, est conforme à la façade ouest du permis (local technique) ; les poteaux doubles de A1 aux noues des voûtes viennent de la maquette de l'architecte ; le candélabre du parvis est à 0,5 m de l'abri à vélos, il ne le traverse pas ; les arceaux en toiture du bâtiment C et la costière en segments de la première voûte sont ceux de la maquette de l'architecte.
+
+## Version 14 du 10/12/2026 (retour de Mohamed : « les verrières sur le toit étaient mieux faites dans les versions d'avant »)
+
+1/ Verrières : retour aux lames de la maquette de l'architecte, comme en version 11. La nappe de verre lisse posée par-dessus en versions 12 et 13 est retirée ; elle ne sert plus que de fond de verre sombre, 0,20 m sous les lames, pour que les vides entre lames ne laissent plus voir le mur ou le ciel. Le soir, les lames éclairées de l'intérieur redonnent les rayures dorées ; le bac acier reste noir.
+2/ Candélabres de l'avenue décalés de 12 m : plus de mât au milieu de la vue « Depuis l'avenue ».
