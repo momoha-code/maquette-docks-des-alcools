@@ -237,3 +237,11 @@ Points vérifiés et laissés tels quels : la travée pleine à grilles de la fa
 2/ Allègement à l'usage : l'image n'est recalculée que si quelque chose bouge (2 images par seconde au repos au lieu de 60) et l'ombre du soleil n'est recalculée que si autre chose que la caméra change. Moins de chauffe et de batterie sur téléphone, même rendu.
 3/ Baies cintrées de la halle (côté parvis, les huit voûtes) : le cadre courbe de l'architecte ne fait que 2 à 10 cm, en segments, et donnait un bord en dents ; il est doublé d'un cintre d'aluminium régulier de 14 cm qui suit l'intrados réel de l'arc. Le verre s'arrête maintenant dans l'épaisseur de l'arc (il dépassait de quelques centimètres au-dessus).
 4/ Vitrage automatique des autres baies : bords hauts et bas lissés sous les arcs et les rampants (ils sortaient en marches de 8 cm).
+
+## Version 16 du 10/12/2026 (question de Mohamed : charger plus vite au démarrage)
+
+Mesure sur le laptop, sans affichage : la préparation de la scène avant la première image passe d'environ 21 s à 3,5 s. Même géométrie, vérifiée par une empreinte (nombre de triangles et somme de contrôle par catégorie).
+1/ Vitrages par travée : le lancer de rayons de la bibliothèque, qui parcourait toute la maquette à chaque rayon, est remplacé par un calcul direct (7 s → 1,3 s).
+2/ Vitrage automatique des baies : calculé une fois à la fabrication du fichier et repris tel quel à l'ouverture (12 s → 0,1 s). Une signature des données d'entrée protège : si elle ne correspond pas, le calcul est refait à l'ouverture.
+3/ Bibliothèque three.js en version compacte, demandée dès le début du chargement au lieu d'attendre la fin du fichier.
+Non mesuré : la compilation des shaders et la première image sur un vrai téléphone.
