@@ -863,7 +863,7 @@ function buildContext(){
   for (const x of [PER_X0 + .25, PER_X1 - .25]) boxAt(pe, 'viaduct', x - .25, x + .25, -520, 720, PER_T, PER_T + 1.05);
   boxAt(pe, 'viaduct', Pc - .4, Pc + .4, -520, 720, PER_T, PER_T + .9);
   for (const x of [PER_X0 + .9, PER_X1 - .9]) boxAt(pe, 'glassRail', x - .03, x + .03, -520, 720, PER_T + 1.05, PER_T + 3.2);   // écrans antibruit
-  for (let y = -510; y < 715; y += 34){ if (y > -92 && y < -2) { boxAt(pe, 'viaduct', Pc - 1.2, Pc + 1.2, y - 1.0, y + 1.0, -1.8, PER_T - 2.0); } else for (const d of [-9, 9]) boxAt(pe, 'viaduct', Pc + d - 1.0, Pc + d + 1.0, y - 1.0, y + 1.0, H_AV, PER_T - 2.0); boxAt(pe, 'viaduct', PER_X0 + 2, PER_X1 - 2, y - 1.2, y + 1.2, PER_T - 3.0, PER_T - 2.0); }
+  for (let y0 = -510; y0 < 715; y0 += 34){ const y = y0 === 34 ? 31.5 : (y0 === 68 ? 72.8 : (y0 === 102 ? 98 : y0)); if (y > -92 && y < -2) { boxAt(pe, 'viaduct', Pc - 1.2, Pc + 1.2, y - 1.0, y + 1.0, -1.8, PER_T - 2.0); } else for (const d of [-9, 9]) boxAt(pe, 'viaduct', Pc + d - 1.0, Pc + d + 1.0, y - 1.0, y + 1.0, H_AV, PER_T - 2.0); boxAt(pe, 'viaduct', PER_X0 + 2, PER_X1 - 2, y - 1.2, y + 1.2, PER_T - 3.0, PER_T - 2.0); }
   const mkP = new Inst(unitBox, M.marking, false, true);
   for (let y = -510; y < 715; y += 10) for (const x of [PER_X0 + 4.4, PER_X0 + 7.9, PER_X0 + 11.4, PER_X1 - 4.4, PER_X1 - 7.9, PER_X1 - 11.4]) mkP.add(S(x, y, PER_T + .05), new V3(3, .02, .15));
   mkP.build(groups.periph);

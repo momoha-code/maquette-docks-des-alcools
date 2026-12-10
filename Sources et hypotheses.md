@@ -229,3 +229,4 @@ Points vérifiés et laissés tels quels : la travée pleine à grilles de la fa
 
 1/ Verrières : retour aux lames de la maquette de l'architecte, comme en version 11. La nappe de verre lisse posée par-dessus en versions 12 et 13 est retirée ; elle ne sert plus que de fond de verre sombre, 0,20 m sous les lames, pour que les vides entre lames ne laissent plus voir le mur ou le ciel. Le soir, les lames éclairées de l'intérieur redonnent les rayures dorées ; le bac acier reste noir.
 2/ Candélabres de l'avenue décalés de 12 m : plus de mât au milieu de la vue « Depuis l'avenue ».
+3/ Piles du périphérique au droit de l'avenue et de l'autoroute A1 déplacées hors des voies (bord de l'avenue, terre-plein central de l'A1, trottoir).
