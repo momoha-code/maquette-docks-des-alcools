@@ -307,7 +307,7 @@ controls.target.copy(W(62, 22, 4));
 
 const site = new THREE.Group(); site.position.copy(SITE_OFF); scene.add(site);
 const groups = {};
-for (const k of ['env','roof','land','ctx','ground','periph','a1','pad','lbsk','hotel','demo','L0','L1','L2','L3','L4','L5','L6']) { groups[k] = new THREE.Group(); site.add(groups[k]); }
+for (const k of ['env','roof','land','ctx','ground','periph','bret','a1','pad','lbsk','hotel','demo','L0','L1','L2','L3','L4','L5','L6']) { groups[k] = new THREE.Group(); site.add(groups[k]); }
 const FUT = { rooftop: 'roof', padel: 'pad', gate: 'lbsk', hotel: 'hotel' };
 for (const g of ['roof', 'pad', 'lbsk', 'hotel', 'demo']) groups[g].visible = false;
 const plateKeys = ['L0','L1','L2','L3','L4','L5','L6'];
@@ -361,9 +361,9 @@ function capify(m){
   m.onBeforeCompile = sh => {
     sh.uniforms.uCap = CAP; sh.uniforms.uWash = m.userData.wash ? WASH : { value: 0 };
     sh.uniforms.uIn = INSIDE; sh.uniforms.uUnder = { value: m.userData.under ? 1 : 0 }; sh.uniforms.uTop = { value: m.userData.top ? 1 : 0 };
-    sh.vertexShader = 'varying float vHt;\nvarying float vNy;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vHt = (modelMatrix * vec4(transformed, 1.0)).y;\n vNy = normalize(mat3(modelMatrix) * objectNormal).y;');
-    sh.fragmentShader = 'uniform float uCap;\nuniform float uWash;\nuniform float uUnder;\nuniform float uTop;\nuniform float uIn;\nvarying float vHt;\nvarying float vNy;\n' + sh.fragmentShader
-      .replace('#include <color_fragment>', '#include <color_fragment>\n if(uUnder > 0.5 && uIn > 0.5 && cameraPosition.y < vHt - 0.3) diffuseColor.rgb = vec3(0.74, 0.71, 0.64); if(uTop > 0.5 && vHt > 4.9 && (gl_FrontFacing ? vNy > 0.3 : vNy < -0.3)) diffuseColor.rgb = vec3(0.066, 0.074, 0.085);')
+    sh.vertexShader = 'varying float vHt;\nvarying float vNy;\nvarying vec3 vWp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWp = (modelMatrix * vec4(transformed, 1.0)).xyz;\n vHt = vWp.y;\n vNy = normalize(mat3(modelMatrix) * objectNormal).y;');
+    sh.fragmentShader = 'uniform float uCap;\nuniform float uWash;\nuniform float uUnder;\nuniform float uTop;\nuniform float uIn;\nvarying vec3 vWp;\nfloat hn(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }\nfloat vn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(hn(i), hn(i + vec3(1,0,0)), f.x), mix(hn(i + vec3(0,1,0)), hn(i + vec3(1,1,0)), f.x), f.y), mix(mix(hn(i + vec3(0,0,1)), hn(i + vec3(1,0,1)), f.x), mix(hn(i + vec3(0,1,1)), hn(i + vec3(1,1,1)), f.x), f.y), f.z); }\nvarying float vHt;\nvarying float vNy;\n' + sh.fragmentShader
+      .replace('#include <color_fragment>', '#include <color_fragment>\n if(uTop > 0.5){ float n = vn(vWp * 0.8) * 0.6 + vn(vWp * 3.7) * 0.4; diffuseColor.rgb *= (0.92 + 0.13 * n) * mix(0.88, 1.0, smoothstep(0.0, 1.1, vHt)); } if(uUnder > 0.5){ float sx = abs(fract(vWp.x / 0.62) - 0.5); diffuseColor.rgb *= (1.0 - 0.3 * (1.0 - smoothstep(0.0, 0.04, sx))) * (0.9 + 0.2 * vn(vWp * 0.5)); } if(uUnder > 0.5 && uIn > 0.5 && cameraPosition.y < vHt - 0.3) diffuseColor.rgb = vec3(0.74, 0.71, 0.64); if(uTop > 0.5 && vHt > 4.9 && cameraPosition.y > vHt + 0.3 && abs(normalize(cross(dFdx(vWp), dFdy(vWp))).y) > 0.45) diffuseColor.rgb = vec3(0.066, 0.074, 0.085);')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(1.0, 0.72, 0.42) * uWash * (0.16 + 0.84 * (1.0 - smoothstep(0.0, 12.0, vHt)));')
       .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n if(uCap > 0.5 && !gl_FrontFacing){ gl_FragColor = vec4(0.165,0.176,0.196,1.0); }');
   };
@@ -800,8 +800,8 @@ const A1_Y0 = 62.0, A1_Y1 = 84.0;
 const A1_PROFILE = [[-420, 6.6], [-120, 6.3], [-50, 6.0], [0, 5.5], [60, 4.2], [100, 1.6], [125, 0.2], [150, -1.6], [190, -6.4], [600, -6.4]];
 const hA1 = X => interp(A1_PROFILE, X);
 // bretelle de l'A1 vers le périphérique : ligne d'axe (X, Y, hauteur du tablier)
-const BRET = [[16, 60.5, 5.6], [4, 52, 6.6], [-10, 44, 7.6], [-22, 36, 8.5], [-32, 27, 9.2], [-39, 18, 9.8], [-44, 9, 10.4], [-47, 0, 10.8], [-50, -12, 11.3], [-53, -24, 11.9], [-55, -36, 12.6], [-56, -50, 13.4], [-58, -70, 13.9], [-61, -95, 14.3], [-64, -125, 14.6]];
-const PER_X0 = -98, PER_X1 = -66, PER_T = 14.6;   // périphérique : tablier de 32 m, dessus à 14,6 m au-dessus du rez-de-chaussée
+const BRET = [[40, 58.5, 4.63], [26, 54, 5.57], [10, 47.5, 6.68], [-6, 40.5, 7.81], [-22, 31, 9.00], [-33, 19, 10.05], [-40, 5, 11.05], [-42.5, -12, 12.16], [-42, -30, 13.31], [-40.5, -50, 14.60], [-38, -70, 14.60], [-35.5, -90, 14.60], [-33, -110, 14.60], [-31, -126, 14.60]];
+const PER_X0 = -98, PER_X1 = -57, PER_T = 14.6;   // périphérique : tablier de 32 m, dessus à 14,6 m au-dessus du rez-de-chaussée
 
 function deckSeg(g, mk, x0, y0, t0, x1, y1, t1, width, thick){
   // tablier d'un tronçon droit, incliné de t0 à t1
@@ -861,13 +861,13 @@ function buildContext(){
   // bretelle A1 -> périphérique (tablier de 10 m)
   for (let i = 0; i < BRET.length - 1; i++){
     const [x0, y0, t0] = BRET[i], [x1, y1, t1] = BRET[i + 1];
-    deckSeg(pe, 'viaduct', x0, y0, t0, x1, y1, t1, 10, 1.4);
-    deckSeg(pe, 'asphalt', x0, y0, t0 + .02, x1, y1, t1 + .02, 8.8, .05);
+    deckSeg('bret', 'viaduct', x0, y0, t0, x1, y1, t1, 10, 1.4);
+    deckSeg('bret', 'asphalt', x0, y0, t0 + .02, x1, y1, t1 + .02, 8.8, .05);
     const nx = -(y1 - y0), ny = (x1 - x0), nl = Math.hypot(nx, ny);
-    for (const d of [-4.8, 4.8]) deckSeg(pe, 'viaduct', x0 + nx / nl * d, y0 + ny / nl * d, t0 + .9, x1 + nx / nl * d, y1 + ny / nl * d, t1 + .9, .4, .9);
+    for (const d of [-4.8, 4.8]) deckSeg('bret', 'viaduct', x0 + nx / nl * d, y0 + ny / nl * d, t0 + .9, x1 + nx / nl * d, y1 + ny / nl * d, t1 + .9, .4, .9);
     const xm = (x0 + x1) / 2, ym = (y0 + y1) / 2, tm = (t0 + t1) / 2;
-    if (i % 1 === 0 && !(ym < -1 && ym > -90)) boxAt(pe, 'viaduct', xm - .9, xm + .9, ym - .9, ym + .9, ym < 0 ? -1.8 : H_AV, tm - 1.4);
-    else boxAt(pe, 'viaduct', xm - .9, xm + .9, ym - .9, ym + .9, -1.8, tm - 1.4);
+    if (i % 1 === 0 && !(ym < -1 && ym > -90)) boxAt('bret', 'viaduct', xm - .9, xm + .9, ym - .9, ym + .9, ym < 0 ? -1.8 : H_AV, tm - 1.4);
+    else boxAt('bret', 'viaduct', xm - .9, xm + .9, ym - .9, ym + .9, -1.8, tm - 1.4);
   }
   // marquages de l'avenue
   mk.build(groups.ctx);
@@ -899,7 +899,7 @@ function buildContext(){
   poles.build(groups.ctx); heads.build(groups.ctx);
   // immeubles voisins (volumes schématiques ; l'immeuble de logements au nord est visible sur les vues aériennes)
   const nb = [
-    [127.6, 141, 30, 53.4, 16.5, 'nbrPlain'], [127.6, 146, 0, 30, 8, 'nbrPlain'], [214, 270, 0, 44, 9, 'nbrPlain'], [270, 330, 4, 46, 18, 'nbr'],
+    [127.6, 146, 0, 30, 8, 'nbrPlain'], [214, 270, 0, 44, 9, 'nbrPlain'], [270, 330, 4, 46, 18, 'nbr'],
      [215, 300, 110, 136, 16, 'nbr'],
     
     [-150, -210, -110, -150, 38, 'nbr'], [-150, -230, -20, 60, 24, 'nbr'], [-160, -250, 80, 150, 22, 'nbr'], [-400, -460, 40, 130, 23, 'nbr'], [-140, -200, 180, 240, 25, 'nbr']
@@ -1102,6 +1102,11 @@ const FACL = [];
     const n = Math.round((Xb - Xa) / .95); for (let i = 1; i < n; i++) mu.add(S(Xa + (Xb - Xa) * i / n, yw + .1, 1.95), new V3(.06, 3.5, .055));
     for (const t of [.25, 2.75, 3.65]) mu.add(S((Xa + Xb) / 2, yw + .1, t), new V3(.06, .06, Xb - Xa - .5));
   }
+  // pignon de A2 côté voies ferrées (façade 01) : montants et traverses dans l'épaisseur du mur, visibles dans les baies seulement
+  { let yw = null; for (const t of [4.6, 7.9, 1.4]) for (const X of [108, 114, 121]){ if (yw !== null) break; const y = hitY(X, t, -12, 1); if (y !== null && y < 2) yw = y; }
+    if (yw !== null){ const vfA = vaultFn(GX.D, GX.A, A2_E, A2_C);
+      for (let X = GX.D + 1.1; X < GX.A - .6; X += .98){ const top = Math.min(vfA.t(X) - .9, 14.2); if (top > 1) mu.add(S(X, yw + .025, top / 2 + .1), new V3(.05, top - .2, .055)); }
+      for (const t of [.3, 2.5, 3.45, 5.7, 6.65, 8.9]) mu.add(S((GX.D + GX.A) / 2, yw + .025, t), new V3(.05, .06, GX.A - GX.D - 1.6)); } }
   // descentes d'eaux pluviales noires et boîtes à eau, au droit de chaque file côté avenue (insertion A10)
   for (const X of [GX.K, GX.J, GX.I, GX.H, GX.G, GX.F, GX.E]){ let y = null; for (const dx of [0, .12, -.12]){ const h2 = hitY(X + dx, 5.2, 60, -1); if (h2 !== null && h2 > 24 && h2 < 28 && (y === null || h2 > y)) y = h2; } if (y === null) continue;
     mu.add(S(X, y + .09, (B_E - .3) / 2), new V3(.13, B_E - .3, .13)); mu.add(S(X, y + .12, B_E - .12), new V3(.2, .42, .42)); }
@@ -1118,11 +1123,9 @@ const FACL = [];
   for (const X of [GX.K, GX.I, GX.G, GX.E]) fl(X, 27.6, .5);
   for (const X of [36.7, 56.7, 76.8]) fl(X, 28.2, 4.2);
   for (const X of [98, 110, 121]) fl(X, 55.6, 1.2).userData.k = .4;
-  // immeuble de logements au nord : toit de tuiles (insertion A10.1)
-  M.tile = std({ color: 0xa5523d, roughness: .9 }); boxAt('ctx', 'tile', 127.4, 141.2, 29.8, 53.6, 16.5, 17.4);
   // ---- voisins relevés sur la vue aérienne Google Maps du 10/12/2026 (bâtiments orientés au nord vrai, hauteurs estimées)
   M.gravel = std({ color: 0xa9a292, roughness: 1 }); M.nbDark = std({ color: 0x5d6065, roughness: .9 }); M.nbRed = std({ color: 0xa5523d, roughness: .9 }); M.nbWhite = std({ color: 0xe6e3dc, roughness: .9 }); M.nbGrey = std({ color: 0xb9b5ac, roughness: .95 }); M.nbBlue = std({ color: 0x3f6fae, roughness: .7 }); M.nbWall = std({ color: 0xcfcac0, roughness: .95 });
-  const NB2 = [[92, 195, 106, 24, 9, 'nbDark'], [64, 182, 122, 15, 8, 'nbRed'], [158, 173, 24, 18, 7, 'nbWhite'], [144, 219, 48, 26, 10, 'nbDark'], [36, 152, 38, 36, 12, 'nbGrey'], [34, 125, 10, 30, 12, 'nbRed'], [-4, 145, 66, 26, 21, 'nbWhite'], [26, 210, 54, 36, 10, 'nbGrey'], [162, 40, 32, 52, 7, 'nbGrey'], [184, -29, 26, 16, 6, 'nbBlue']];
+  const NB2 = [[92, 195, 106, 24, 9, 'nbDark'], [64, 182, 122, 15, 8, 'nbRed'], [158, 173, 24, 18, 7, 'nbWhite'], [144, 219, 48, 26, 10, 'nbDark'], [36, 152, 38, 36, 12, 'nbGrey'], [34, 125, 10, 30, 12, 'nbRed'], [-4, 145, 66, 26, 21, 'nbWhite'], [26, 210, 54, 36, 10, 'nbGrey'], [166, 35, 26, 40, 7, 'nbGrey'], [184, -29, 26, 16, 6, 'nbBlue']];
   for (const [X, Y, lew, lns, ht, roofM] of NB2){ const rot = -THREE.MathUtils.degToRad(NORTH_OFF);
     const body = new THREE.Mesh(new THREE.BoxGeometry(lew, ht, lns), M.nbWall); body.position.copy(S(X, Y, H_TR + ht / 2)); body.rotation.y = rot; body.castShadow = body.receiveShadow = true; groups.ctx.add(body);
     const roof = new THREE.Mesh(new THREE.BoxGeometry(lew + .5, .5, lns + .5), M[roofM]); roof.position.copy(S(X, Y, H_TR + ht + .25)); roof.rotation.y = rot; roof.castShadow = true; groups.ctx.add(roof); }
@@ -1132,14 +1135,35 @@ const FACL = [];
   for (let i = 0; i < YARD.length - 1; i++){ const [xa, ya2] = YARD[i], [xb, yb2] = YARD[i + 1], len = Math.hypot(xb - xa, yb2 - ya2), g = new THREE.BoxGeometry(6, .06, len + 3); const mroad = new THREE.Mesh(g, M.asphalt); mroad.position.copy(S((xa + xb) / 2, (ya2 + yb2) / 2, -1.66)); mroad.rotation.y = Math.atan2(yb2 - ya2, -(xb - xa)) + Math.PI; mroad.receiveShadow = true; groups.ctx.add(mroad); }
   // arbres d'alignement et bosquets relevés
   const TR2 = [[-52, 29], [-56, 30], [-26, 39], [-68, 24], [-35, 33], [-50, 40], [-50, 37], [-31, 38], [29, 113], [33, 113], [53, 118], [37, 116], [55, 114], [40, 118], [144, 22], [141, 21], [150, 15], [141, 15], [198, 35], [193, 16], [174, 33], [185, 27], [179, 23], [166, 17], [-40, 109], [-41, 111], [-44, 114], [-17, 115], [-43, 114], [142, 133], [161, 134], [142, 132], [169, 131], [120, 128], [80, 155], [80, 187], [76, 175], [73, 231], [77, 206], [73, 216], [65, 230], [71, 195]];
+  // immeuble mitoyen au nord, accolé au pignon de A1 (insertion A10.1 et vue aérienne) : R+3 enduit clair, toit de tuiles à croupes
+  M.nbWin = std({ color: 0x2a3640, roughness: .25, metalness: .4 }); M.nbShop = std({ color: 0x23272b, roughness: .6 }); M.nbSign = std({ color: 0xb23a2e, roughness: .7 }); M.nbSign2 = std({ color: 0xd9b13a, roughness: .7 }); M.nbStone = std({ color: 0xcfc8ba, roughness: .95 }); M.nbTile = new THREE.MeshStandardMaterial({ color: 0xa5523d, roughness: .9, side: THREE.DoubleSide });
+  { const x0 = GX.A + .02, x1 = 140.6, y0 = 31.0, y1 = 53.25, he = 13.2, g0 = H_TR;
+    boxAt('ctx', 'nbWhite', x0, x1, y0, y1, g0, he); boxAt('ctx', 'nbStone', x0 - .0, x1 + .12, y0 - .12, y1 + .12, he - .35, he + .1); boxAt('ctx', 'nbStone', x0, x1 + .06, y0 - .06, y1 + .06, 3.3, 3.55);
+    boxAt('ctx', 'nbShop', x0 + .5, x1 - .5, y1 - .02, y1 + .05, g0 + .35, 3.0); boxAt('ctx', 'nbSign', x0 + .5, x0 + 6.2, y1, y1 + .1, 2.35, 3.2); boxAt('ctx', 'nbSign2', x0 + 6.6, x1 - .5, y1, y1 + .1, 2.45, 3.2);
+    boxAt('ctx', 'nbShop', x1 - .02, x1 + .05, y0 + 9, y1 - .6, g0 + .35, 3.0);
+    for (let f = 0; f < 3; f++){ const t0 = 4.5 + f * 3.0;
+      for (let k = 0; k < 4; k++){ const X = x0 + 1.5 + k * 3.25; boxAt('ctx', 'nbWin', X, X + 1.25, y1 - .02, y1 + .04, t0, t0 + 1.85); boxAt('ctx', 'nbStone', X - .12, X + 1.37, y1, y1 + .08, t0 - .14, t0); boxAt('ctx', 'nbStone', X - .22, X - .02, y1, y1 + .05, t0, t0 + 1.85); boxAt('ctx', 'nbStone', X + 1.27, X + 1.47, y1, y1 + .05, t0, t0 + 1.85); }
+      for (let k = 0; k < 6; k++){ const Y = y0 + 1.6 + k * 3.55; boxAt('ctx', 'nbWin', x1 - .02, x1 + .04, Y, Y + 1.25, t0, t0 + 1.85); boxAt('ctx', 'nbStone', x1, x1 + .08, Y - .12, Y + 1.37, t0 - .14, t0); }
+      for (let k = 0; k < 3; k++){ const X = x0 + 2.2 + k * 4.2; boxAt('ctx', 'nbWin', X, X + 1.1, y0 - .04, y0 + .02, t0, t0 + 1.6); } }
+    const hr = he + 3.4, ov = .45, P = [S(x0, y0 - ov, he + .1), S(x1 + ov, y0 - ov, he + .1), S(x1 + ov, y1 + ov, he + .1), S(x0, y1 + ov, he + .1), S((x0 + x1) / 2, y0 + 5.2, hr), S((x0 + x1) / 2, y1 - 5.2, hr)];
+    const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(P.flatMap(v => v.toArray()), 3)); rg.setIndex([0, 1, 4, 1, 2, 5, 1, 5, 4, 2, 3, 5, 3, 0, 4, 3, 4, 5]); rg.computeVertexNormals();
+    const rm = new THREE.Mesh(rg.toNonIndexed(), M.nbTile); rm.geometry.computeVertexNormals(); rm.castShadow = rm.receiveShadow = true; groups.ctx.add(rm);
+    for (const Y of [y0 + 7, y1 - 8]) boxAt('ctx', 'nbStone', (x0 + x1) / 2 - .5, (x0 + x1) / 2 + .5, Y, Y + .7, hr - 1.2, hr + .9); }
+  // périphérique : biais de 7,5° et position relevés sur la vue aérienne (bord nord à 48 m de la file M au droit de la halle)
+  { const th = -Math.atan(.131), piv = new V3(0, 0, 77.5), rp = piv.clone().applyAxisAngle(new V3(0, 1, 0), th); groups.periph.rotation.y = th; groups.periph.position.set(piv.x - rp.x, 0, piv.z - rp.z - 9.4); }
+  // vitrages : chaque travée a sa teinte de jour et son éclairage de soir (bureaux allumés ou éteints)
+  for (const gm of [PM.glass]){ gm.onBeforeCompile = sh => { sh.vertexShader = 'varying vec3 vWp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWp = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      sh.fragmentShader = 'varying vec3 vWp;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n float gh = fract(sin(dot(floor(vWp / vec3(3.35, 3.6, 3.35)), vec3(127.1, 311.7, 74.7))) * 43758.5453); diffuseColor.rgb *= 0.74 + 0.4 * gh;')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance *= (gh > 0.36 ? 0.5 + 0.95 * gh : 0.1);'); }; gm.customProgramCacheKey = () => 'verre-travees'; gm.needsUpdate = true; }
   // quartier d'après la vue aérienne : cimetière parisien de La Chapelle, à l'est
   put('ctx', 'grass', slabGeo(rectXY(-30, 150, 300, 480), null, H_TR + .05, .1));
   const ctk = new THREE.CylinderGeometry(.14, .2, 1, 6); ctk.translate(0, .5, 0);
   const cti = new Inst(ctk, M.trunk, false, false), cci = new Inst(crownGeo(5, 'round'), M.crown, true, true), crr = rng(41);
   const cg = ['#5d7d3b', '#6c8a43', '#4f6f37', '#587a42'].map(c => new THREE.Color(c));
   for (let X = -24; X < 148; X += 14) for (let Y = 306; Y < 478; Y += 15){ if (crr() < .25) continue; const k = .8 + crr() * .6, xx = X + crr() * 6, yy = Y + crr() * 6; cti.add(S(xx, yy, H_TR), new V3(1.4, 5 * k, 1.4)); cci.add(S(xx, yy, H_TR + 7.5 * k), new V3(4 * k, 3.6 * k, 4 * k), crr() * 6.28, cg[Math.floor(crr() * 4)]); }
-  for (const [X, Y] of TR2){ if (X > -100 && X < -64) continue; const k = .7 + crr() * .5; cti.add(S(X, Y, H_TR), new V3(1.3, 4.5 * k, 1.3)); cci.add(S(X, Y, H_TR + 6.6 * k), new V3(3.4 * k, 3.2 * k, 3.4 * k), crr() * 6.28, cg[Math.floor(crr() * 4)]); }
+  for (const [X, Y] of TR2){ { const xn = -47.6 - .131 * Y; if (X < xn + 3 && X > xn - 46) continue; } const k = .7 + crr() * .5; cti.add(S(X, Y, H_TR), new V3(1.3, 4.5 * k, 1.3)); cci.add(S(X, Y, H_TR + 6.6 * k), new V3(3.4 * k, 3.2 * k, 3.4 * k), crr() * 6.28, cg[Math.floor(crr() * 4)]); }
   cti.build(groups.ctx); cci.build(groups.ctx);
+  flush();
 }
 
 /* ------------------------------ variante padel et basket 3x3 (étude CDP, janvier 2026) ------------------------------ */
@@ -1278,8 +1302,8 @@ label('Avenue du Président Wilson', W(40, 57.5, 0.6), 'ctx', ['ctx']);
 label('Autoroute A1', W(170, 73, 3.5), 'ctx', ['ctx', 'a1']);
 label('Voies ferrées', W(55, -140, 5), 'ctx', ['ctx']);
 label('Friche de chantier', W(70, -55, 2), 'ctx sm', ['ctx']);
-label('Boulevard périphérique (viaduc)', W(-82, -60, 19), 'ctx', ['ctx', 'per']);
-label('Bretelle A1 vers le périphérique', W(-38, 18, 13.5), 'ctx', ['ctx', 'per']);
+label('Boulevard périphérique (viaduc)', W(-62, 60, 19), 'ctx', ['ctx', 'per']);
+label('Bretelle de l’A1 vers le périphérique', W(-30, 24, 12.5), 'ctx', ['ctx', 'per']);
 label('Adidas Arena', W(-285, 120, 26), 'ctx', ['ctx']);
 label('Halle B · 1er étage sous les voûtes', W(50, 12, 8.6), 'sm', ['cut']);
 label('Rez-de-chaussée', W(131, 12, 0.3), 'lvl sm', ['cut']);
@@ -1293,7 +1317,7 @@ const lvlLabels = LEVELS.map((L, i) => { const o = label(L.name, W(70, 40, 0), '
 /* ------------------------------ vues ------------------------------ */
 const VIEWS = {
   aerienne:  { pos: W(-8, 138, 92), tgt: W(66, 22, 3) },
-  avenue:    { pos: W(26, 58.5, 3.4), tgt: W(62, 25, 6.2) },
+  avenue:    { pos: W(47, 59.5, 3.2), tgt: W(74, 26, 6.0) },
   sncf:      { pos: W(14, -62, 20), tgt: W(70, 8, 7) },
   rooftop:   { pos: W(20, 44, 30), tgt: W(70, 10, 11) },
   interieur: { pos: W(56, 7, 5.8), tgt: W(82, 20, 7.0) },
@@ -1326,7 +1350,7 @@ function refreshVisibility(){
   const coupe = current === 'coupe', ecl = current === 'eclate';
   groups.ctx.visible = showCtx && !coupe;
   groups.ground.visible = true; CAP.value = coupe ? 1 : 0;
-  groups.periph.visible = showCtx && showPer && !coupe;
+  groups.periph.visible = showCtx && showPer && !coupe; groups.bret.visible = groups.periph.visible;
   groups.a1.visible = showCtx && showA1 && !coupe;
   groups.env.visible = !ecl;
   groups.demo.visible = phaseOn && !ecl;
