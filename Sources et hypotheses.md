@@ -114,3 +114,18 @@ Constat : la maquette numérique de l'architecte porte les menuiseries mais pas 
 3/ Côté voies ferrées (façade 01) : rez-de-chaussée vitré avec montants, étage vitré ; les tympans des voûtes de B y restent pleins, comme sur la façade 01 et l'insertion A10.4.
 
 Reste à reprendre : quelques panneaux du rez-de-chaussée de la halle B sur l'avenue encore opaques ; sol de la vue intérieure bleuté ; portes non figurées côté voies ferrées ; pignon ouest de A2 (fenêtres hautes du tympan) simplifié.
+
+## Version 6 du 10/12/2026 (demandes de Mohamed et troisième audit Gemini)
+
+Demandes : toitures en gris foncé hors verrières (sous-face des voûtes laissée claire à l'intérieur) ; le soir, bâtiment éclairé de l'extérieur (lumière chaude rasante sur les murs, plus forte en pied de façade, ciel de nuit).
+
+Audit Gemini (captures comparées à la planche A09, aux insertions A10 et au plan A04). Jugé conforme : toitures, béton sable, volumes, clôture, organisation de l'interface. Corrigé d'après ses remarques :
+1/ panneaux opaques restants du rez-de-chaussée de la halle B sur l'avenue retirés ;
+2/ soir : menuiseries noires non lumineuses, vitrages moins brûlés, projecteurs du trottoir de A1 réduits, brique du bâtiment C conservée ;
+3/ descentes d'eaux pluviales noires avec boîte à eau au droit de chaque file côté avenue ;
+4/ tonnelle de la rampe du parking en lames ajourées au lieu d'un toit plein ;
+5/ sous-face des voûtes claire dans la vue intérieure.
+
+Écarté : déplacer l'entrée principale (elle est déjà entre les files G et H, comme le plan A04) ; supprimer le bassin (la notice paysagère le prévoit).
+
+Non fait : menuiseries du pignon de A2 côté voies ferrées (un essai a été retiré, les montants dépassaient de la voûte) ; portes à l'arrière de la halle B ; sol de la vue intérieure encore bleuté ; verrières striées ; arbres en volumes simples ; terrain non figuré en coupe ; étiquettes parfois visibles à travers un bâtiment.

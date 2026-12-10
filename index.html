@@ -324,10 +324,19 @@ T.fins = ctex(256, (g, s, r) => { g.fillStyle = '#d9d5cc'; g.fillRect(0,0,s,s); 
 T.facade = ctex(256, (g, s, r) => { g.fillStyle = '#c9c4bb'; g.fillRect(0,0,s,s); for (let y=12;y<s;y+=64) for (let x=10;x<s;x+=64){ g.fillStyle = r()<.5?'#5d6870':'#4b555d'; g.fillRect(x,y,40,30);} }, 12);
 
 /* ------------------------------ matériaux ------------------------------ */
-const CAP = { value: 0 };
+const CAP = { value: 0 }, WASH = { value: 0 };
+// faces tranchées en gris foncé (mode coupe) ; le soir, lumière chaude rasante sur les murs, plus forte en pied de façade
 function capify(m){
   m.side = THREE.DoubleSide;
-  m.onBeforeCompile = sh => { sh.uniforms.uCap = CAP; sh.fragmentShader = 'uniform float uCap;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n if(uCap > 0.5 && !gl_FrontFacing){ gl_FragColor = vec4(0.165,0.176,0.196,1.0); }'); };
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uCap = CAP; sh.uniforms.uWash = m.userData.wash ? WASH : { value: 0 };
+    sh.uniforms.uUnder = { value: m.userData.under ? 1 : 0 };
+    sh.vertexShader = 'varying float vHt;\nvarying float vNy;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vHt = (modelMatrix * vec4(transformed, 1.0)).y;\n vNy = normalize(mat3(modelMatrix) * objectNormal).y;');
+    sh.fragmentShader = 'uniform float uCap;\nuniform float uWash;\nuniform float uUnder;\nvarying float vHt;\nvarying float vNy;\n' + sh.fragmentShader
+      .replace('#include <color_fragment>', '#include <color_fragment>\n if(uUnder > 0.5 && (gl_FrontFacing ? vNy < -0.05 : vNy > 0.05)) diffuseColor.rgb = vec3(0.74, 0.71, 0.64);')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(1.0, 0.72, 0.42) * uWash * (0.16 + 0.84 * (1.0 - smoothstep(0.0, 12.0, vHt)));')
+      .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n if(uCap > 0.5 && !gl_FrontFacing){ gl_FragColor = vec4(0.165,0.176,0.196,1.0); }');
+  };
   return m;
 }
 const std = (o) => new THREE.MeshStandardMaterial(o);
@@ -653,7 +662,7 @@ function buildLandscape(){
   ramp.computeVertexNormals(); put('land', 'asphalt', ramp);
   for (const X of [35.0, 40.8]) { const wall = new THREE.Shape(); wall.moveTo(r1, LV.SS); wall.lineTo(r0, -0.25); wall.lineTo(r0, 0.35); wall.lineTo(r1, 0.35); wall.closePath(); const g = new THREE.ExtrudeGeometry(wall, { depth: .2, bevelEnabled: false }); g.applyMatrix4(M_SIDE); g.translate(0, 0, -X); put('land', 'concrete', g); }
   for (let y = 29; y < r0; y += 3.2) for (const X of [35.1, 40.9]) boxAt('land', 'steel', X - .05, X + .05, y - .05, y + .05, .35, 3.1);
-  boxAt('land', 'leaf', 34.9, 41.1, 28.6, r0 - .4, 3.1, 3.38);
+  for (let y = 28.8; y < r0 - .4; y += .7) boxAt('land', 'steel', 34.9, 41.1, y - .05, y + .05, 3.1, 3.2);
   rp.length = 0;
   // terrasses du Midi (dent creuse plantée, arbres existants conservés)
   put('land', 'paveGrass', slabGeo(rectXY(-4.5, GX.L - .05, -.3, 10.9), null, -0.1, .12));
@@ -922,12 +931,12 @@ async function loadPack(){
 }
 const flat = o => new THREE.MeshStandardMaterial(Object.assign({ flatShading: true }, o));
 const PM = {
-  roof:   capify(flat({ color: 0xe0d7c5, roughness: .86, metalness: 0 })),
+  roof:   capify(flat({ color: 0x4a4d52, roughness: .8, metalness: 0 })),
   wall:   capify(flat({ color: 0xddd3c0, roughness: .9 })),
   wallA1: capify(flat({ color: 0xd9cdb2, roughness: .92 })),
   wallC:  capify(flat({ color: 0xa4644a, roughness: .92 })),
   conc:   capify(flat({ color: 0xd8ceba, roughness: .88 })),
-  slab:   capify(flat({ color: 0xdcd8d0, roughness: .92 })),
+  slab:   capify(flat({ color: 0xd6cdbb, roughness: .92, emissive: 0x2e261c })),
   stair:  capify(flat({ color: 0xc9bfab, roughness: .9 })),
   core:   capify(flat({ color: 0xbab5ab, roughness: .9 })),
   mull:   flat({ color: 0x1e2226, roughness: .3, metalness: .55, side: THREE.DoubleSide, emissive: 0xffb45e, emissiveIntensity: 0 }),
@@ -1015,7 +1024,7 @@ const FACL = [];
     let ym = yr; for (const v of MV) if (v[0] > Xa && v[0] < Xb && v[1] > yr - .3 && v[1] < yr + .3 && v[1] < ym) ym = v[1];
     baysE.push([Xa, Xb, e, c, yr, ym]);
   }
-  cull((A, B, C) => { for (const [Xa, Xb, , , yr] of baysE){ if ([A, B, C].every(v => v[0] > Xa + .05 && v[0] < Xb - .05 && v[1] > yr - .25 && v[1] < yr + .12 && v[2] > .05 && v[2] < 14)) return flatY(A, B, C); } return false; });
+  cull((A, B, C) => { for (const [Xa, Xb, , , yr] of baysE){ if ([A, B, C].every(v => v[0] > Xa + .05 && v[0] < Xb - .05 && v[1] > yr - .25 && v[1] < yr + .12 && v[2] > -2.5 && v[2] < 14)) return flatY(A, B, C); } return false; });
   for (const [Xa, Xb, e, c, yr, ym] of baysE){ const vf = vaultFn(Xa, Xb, e, c), s0 = Xa + .25, s1 = Xb - .25; pane([[s0, .1], [s1, .1], ...arcSamples(vf, s1, s0, 28, -0.5)], ym - .012); }
   // 2. bâtiment A1 sur l'avenue (façade 03) : un vitrage derrière chaque châssis, repéré sur les menuiseries
   {
@@ -1040,12 +1049,11 @@ const FACL = [];
     const n = Math.round((Xb - Xa) / .95); for (let i = 1; i < n; i++) mu.add(S(Xa + (Xb - Xa) * i / n, yw + .1, 1.95), new V3(.06, 3.5, .055));
     for (const t of [.25, 2.75, 3.65]) mu.add(S((Xa + Xb) / 2, yw + .1, t), new V3(.06, .06, Xb - Xa - .5));
   }
+  // descentes d'eaux pluviales noires et boîtes à eau, au droit de chaque file côté avenue (insertion A10)
+  for (const X of [GX.K, GX.J, GX.I, GX.H, GX.G, GX.F, GX.E]){ let y = null; for (const dx of [0, .12, -.12]){ const h2 = hitY(X + dx, 5.2, 60, -1); if (h2 !== null && h2 > 24 && h2 < 28 && (y === null || h2 > y)) y = h2; } if (y === null) continue;
+    mu.add(S(X, y + .09, (B_E - .3) / 2), new V3(.13, B_E - .3, .13)); mu.add(S(X, y + .12, B_E - .12), new V3(.2, .42, .42)); }
   mu.build(groups.env);
-  // toitures de A1 et A2 en couverture sombre (insertions A10.1 et A10.4), celles de la halle B restent claires
-  PM.roof.vertexColors = true; PM.roof.needsUpdate = true;
-  for (const m of PACKM){ if (m.userData.c !== 'roof' || m.parent !== groups.env) continue; const p = m.geometry.attributes.position, col = new Float32Array(p.count * 3);
-    for (let i = 0; i < p.count; i++){ const X = -p.getZ(i), Y = p.getX(i), dark = X > GX.D + .3 || (X > 91.6 && Y > 31.4); col[3 * i] = dark ? .26 : 1; col[3 * i + 1] = dark ? .27 : 1; col[3 * i + 2] = dark ? .30 : 1; }
-    m.geometry.setAttribute('color', new THREE.BufferAttribute(col, 3)); }
+  for (const k of ['wall', 'wallA1', 'conc']) PM[k].userData.wash = true; PM.roof.userData.under = true;
   // entrée principale au milieu du parvis (plan du rez-de-chaussée du permis modificatif : « accès principal »)
   const ye = X => ylim(X) - .05;
   for (const X of [64.0, 69.3]) boxAt('land', 'concrete', X, X + .32, ye(X) - .32, ye(X) + .32, H_TR, 3.3);
@@ -1053,10 +1061,10 @@ const FACL = [];
   boxAt('land', 'steel', 64.3, 69.3, 25.9, 28.7, 3.25, 3.4);
   for (const X of [64.4, 69.2]) boxAt('land', 'steel', X - .06, X + .06, 28.55, 28.67, -0.1, 3.25);
   // éclairage de façade, le soir : une source chaude au pied de chaque trumeau
-  const fl = (X, Y, t) => { const l = new THREE.PointLight(0xffc98a, 0, 24, 2); l.position.copy(S(X, Y, t)); groups.land.add(l); FACL.push(l); };
+  const fl = (X, Y, t) => { const l = new THREE.PointLight(0xffd89b, 0, 24, 2); l.position.copy(S(X, Y, t)); l.userData.k = 1; groups.land.add(l); FACL.push(l); return l; };
   for (const X of [GX.K, GX.I, GX.G, GX.E]) fl(X, 27.6, .5);
   for (const X of [36.7, 56.7, 76.8]) fl(X, 28.2, 4.2);
-  for (const X of [98, 110, 121]) fl(X, 55.0, .6);
+  for (const X of [98, 110, 121]) fl(X, 55.6, 1.2).userData.k = .4;
   // quartier d'après la vue aérienne : cimetière parisien de La Chapelle, à l'est
   put('ctx', 'grass', slabGeo(rectXY(-30, 150, 300, 480), null, H_TR + .05, .1));
   const ctk = new THREE.CylinderGeometry(.14, .2, 1, 6); ctk.translate(0, .5, 0);
@@ -1165,7 +1173,7 @@ function updateEnv(){
 scene.environmentIntensity = .55;
 const MODES = {
   day: { az: 150 - NORTH_OFF, el: 43, turb: 3.2, ray: 1.7, mie: .004, g: .82, exp: .50, sunI: 3.2, sunC: new THREE.Color(0xfff1dc), hemiI: .55, hemiS: new THREE.Color(0xcfe0ff), hemiG: new THREE.Color(0x8f826e), fog: new THREE.Color(0xc9d3dc), lit: 0, lamp: 0, env: .55 },
-  eve: { az: 296 - NORTH_OFF, el: 2.4, turb: 9.5, ray: 2.8, mie: .012, g: .94, exp: .78, sunI: 1.5, sunC: new THREE.Color(0xff9a52), hemiI: .8, hemiS: new THREE.Color(0x6f88c9), hemiG: new THREE.Color(0x4a4038), fog: new THREE.Color(0x8f8fa8), lit: 3.4, lamp: 5.0, env: .5 }
+  eve: { az: 296 - NORTH_OFF, el: -2.5, turb: 9.5, ray: 2.8, mie: .012, g: .94, exp: .78, sunI: 1.5, sunC: new THREE.Color(0xff9a52), hemiI: .8, hemiS: new THREE.Color(0x6f88c9), hemiG: new THREE.Color(0x4a4038), fog: new THREE.Color(0x8f8fa8), lit: 3.4, lamp: 5.0, env: .5 }
 };
 let modeP = 0, modeTarget = 0;
 function applyMode(p){
@@ -1176,7 +1184,7 @@ function applyMode(p){
   sun.position.copy(dir).multiplyScalar(600); sun.intensity = L('sunI'); sun.color.copy(a.sunC).lerp(b.sunC, p);
   hemi.intensity = L('hemiI'); hemi.color.copy(a.hemiS).lerp(b.hemiS, p); hemi.groundColor.copy(a.hemiG).lerp(b.hemiG, p);
   scene.fog.color.copy(a.fog).lerp(b.fog, p); renderer.toneMappingExposure = L('exp'); scene.environmentIntensity = L('env');
-  M.glassLit.emissiveIntensity = L('lit'); PM.glass.emissiveIntensity = L('lit') * 1.15; PM.mull.emissiveIntensity = L('lit') * .12; PM.skyl.emissive = PM.skyl.emissive || new THREE.Color(0); PM.skyl.emissive.set(0xffc27a); PM.skyl.emissiveIntensity = L('lit') * .2; M.glassT.emissiveIntensity = L('lit') * .9; M.lamp.emissiveIntensity = L('lamp'); for (const l of FACL) l.intensity = L('lamp') * 7; M.bulb.emissiveIntensity = L('lamp') * 1.4;
+  M.glassLit.emissiveIntensity = L('lit'); PM.glass.emissiveIntensity = L('lit') * .62; PM.mull.emissiveIntensity = 0; PM.skyl.emissive = PM.skyl.emissive || new THREE.Color(0); PM.skyl.emissive.set(0xffc27a); PM.skyl.emissiveIntensity = L('lit') * .2; M.glassT.emissiveIntensity = L('lit') * .9; M.lamp.emissiveIntensity = L('lamp'); for (const l of FACL) l.intensity = L('lamp') * 9 * l.userData.k; WASH.value = L('lamp') / 5 * .5; M.bulb.emissiveIntensity = L('lamp') * 1.4;
 }
 applyMode(0); updateEnv();
 
