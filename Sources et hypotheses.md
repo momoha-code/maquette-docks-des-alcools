@@ -161,3 +161,26 @@ Plan de masse refait d'après les planches A01 (reçue le 06/02/2024) et A04 du 
 6/ dallage en pied de façade avec îlots plantés et miroirs d'eau, pelouse boisée au sud, arbres aux emplacements du plan.
 
 Plans des niveaux : bouton « Plans des niveaux » (plan de masse, sous-sol, rez-de-chaussée, 1er, 2e, 3e et 4e étages, toitures), avec zoom et déplacement. Planches A01 à A07 du permis modificatif de juin 2023, et A06 de juillet 2024 pour le 2e étage, recadrées sur le dessin, sans cartouche ni signature. En vue « Étage par étage », l'étage touché se présente vu de dessus avec son plan posé dessus (sous-sol, rez-de-chaussée, 1er étage, toitures).
+
+## Version 10 du 10/12/2026 (voisin mitoyen, périphérique et bretelle, menuiseries, réalisme, audit Gemini)
+
+Avoisinants, d'après la vue aérienne Google Maps et l'insertion A10.1 :
+1/ immeuble mitoyen au nord, accolé au pignon du bâtiment A1 : R+3 enduit clair, fenêtres sur l'avenue, commerces au rez-de-chaussée, pignon nord aveugle, commerce bas attenant, toit de tuiles à croupes (hauteur et percements estimés) ;
+2/ périphérique recalé : biais de 7,5° par rapport à l'axe de la halle, bord nord à 48 m de la file M, tablier de 41 m ;
+3/ bretelle de l'A1 retracée en courbe continue (45 tronçons) : elle quitte l’autoroute à hauteur de l’accès principal, franchit l'avenue au sud du bâtiment C et rejoint le bord nord du périphérique ; aucun arbre sous son tablier.
+
+Bâtiment :
+4/ montants et traverses dans les baies du pignon de A2 côté voies ferrées ; franges irrégulières au sommet des voûtes supprimées ; trous aux angles des lunettes de A1 rebouchés ;
+5/ verrières de toiture : la trame très serrée des menuiseries, qui scintillait de loin, est dessinée dans le verre (pannes tous les 0,98 m, chevrons tous les 2,40 m) ;
+6/ béton nuancé et légèrement sali en pied, joints debout sur les couvertures, vitrages de teinte variable par travée, bureaux allumés ou éteints le soir, voûtes lisibles le soir ;
+7/ descentes d'eaux pluviales affinées ; façade ventilée du local transformateur (lot C1, rez-de-chaussée de la première travée) rendue en lames d'aluminium : la face vitrée de la maquette de l'architecte, posée dans le plan du mur, scintillait.
+
+Parvis :
+8/ portique de l'entrée retiré (absent des plans), portail véhicule coulissant figuré ouvert ; fond minéral dans le jardin de pluie à la place des mares bleues ; abris à vélos couverts, treillage de bois et grimpantes ; couverture vitrée sur la pergola de la rampe ; feuillage des arbres ajouré.
+
+Interface :
+9/ vue « Depuis l'avenue » replacée devant l'accès principal, au nord de la bretelle ;
+10/ « Étage par étage » : sélecteur d'étage dans la légende ; le plan du permis se superpose en transparence aux volumes d'occupation, avoisinants masqués ;
+11/ visionneuse des plans : fond gris clair, taux de zoom affiché ; coupe : terrain coupé figuré sous le bâtiment.
+
+Audit Gemini de la version 10 (10/12/2026, 18 captures comparées aux planches A01, A04, A09 et aux insertions A10) : 6 points bloquants, 7 utiles, 4 mineurs. Traités : vue de l'avenue, bretelle tronquée et brisée, étage par étage, trous de A1, mares bleues, abris, portique, pergola, moiré des verrières, soir trop noir, grille du local transformateur, voisin nord, visionneuse, arbres, coupe, descentes. Non traités : menuiseries manquantes dans la maquette de l'architecte au rez-de-chaussée central de A1 (non redessinées, par règle) ; reflets de ciel nuageux sur les vitrages ; halos au sol des candélabres ; phares des voitures ; teinte brique de l'immeuble R+6 à l'est.
