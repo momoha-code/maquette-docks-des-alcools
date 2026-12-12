@@ -334,3 +334,14 @@ Fichier de 7 236 640 octets (5 976 247 en version 20, gardée dans `Archives\`).
 4/ Mesures (portable chargé ce jour-là, en alternance avec la version 20) : ouverture 6,8 à 7,9 s contre 7,6 s ; rotation 35 à 43 images par seconde contre 37 à 41 (rotation mesurée avant la reprise du point 5). Scénario complet conforme, aucune erreur. Non vérifié : vrai téléphone, Safari.
 5/ Reprise le même jour après relecture de près : garde-corps de l'A1 continu devant le parvis, musoirs arrondis, piles sorties de l'avenue, boucle sud raccordée en biseau, bord ouest de l'avenue au sud du site recalé sur la photographie, aucun arbre sur la chaussée. Second avis Gemini indisponible (quota épuisé) : version non relue par une autre IA.
 Fabrication : `bis3.py`, `voies.py`, `ins.json`.
+
+## Version 22 du 12/12/2026 (demande de Mohamed : « optimisation générale, surtout fluidité, vitesse de chargement et correction des bugs, après on arrête là »)
+
+Fichier de 7 238 134 octets. Maquette de l'architecte inchangée (mêmes empreintes) ; sept vues comparées à la version 21 au pixel : écart de plus de 25 niveaux sur 0,09 % des pixels au plus.
+
+1/ Fluidité : les vitrages étaient dessinés en deux passes, avec recherche du programme graphique à chaque image (plus de 100 fois par image). Une seule passe désormais. En rotation, 54 à 57 images par seconde portable peu chargé ; portable chargé, 41 à 57 contre 37 à 44 pour la version 21.
+2/ Ouverture en local : 3,3 à 3,8 s contre 3,9 à 5,7 s (quatre essais alternés). Textures de matières et feuillages calculés par le processeur, carte des étiquettes étalée après l'ouverture.
+3/ Ouverture en ligne, débit bridé à 15 Mbit/s : premier affichage 0,5 à 0,9 s contre 2,1 à 3,8 s ; maquette prête en 6,6 à 7,2 s contre 7,7 à 8,8 s. Les plans et les insertions arrivent après le moteur, la visionneuse les attend au besoin.
+4/ Corrections : boussole calée sur l'axe mesuré sur la photographie (5,9° à l'ouest du nord vrai au lieu de 8,3° ; le soleil et les ombres n'ont pas bougé) ; sur téléphone, crédit de l'architecte affiché sous les insertions et barre de la visionneuse plus compacte.
+5/ Robustesse : 780 clics au hasard sur tous les boutons (trois séries), aucune erreur. Non vérifié : vrai téléphone, Safari, Firefox.
+6/ `Archives\Sources de fabrication - version 22 du 12-12-2026.zip` : tout ce qu'il faut pour refabriquer le fichier à l'identique (essai fait), avec un mode d'emploi.
