@@ -318,3 +318,8 @@ Même fichier que la version bis précédente, qu'il remplace (5 976 278 octets)
 6/ Mesures (portable, Chrome sans fenêtre, en alternance) : ouverture 4,8 à 5,1 s contre 3,8 à 4,1 s pour la version 19 ; rotation 54 à 60 images par seconde contre 50 à 57 ; un à-coup d'environ 0,7 s pendant l'écran d'accueil. Scénario complet (neuf étapes, coupe, niveaux, plans, variantes, soir, fiche) : conforme, aucune erreur.
 7/ Limites : sol flou de près (20 à 28 cm par point, visible depuis le côté des voies) ; ombres de la photographie prises l'après-midi, alors que le soleil de la maquette est celui du matin ; au-delà des 57 bâtiments, le quartier est à plat ; vues à hauteur d'avenue peu changées. Non vérifié : vrai téléphone, Safari, Firefox.
 Fabrication : `bis2.py` (appelé par `bis.py`), `calage.py`, `redresse.py`, `bati.py`, `photo.py`.
+
+## Version 20 du 12/12/2026 (décision de Mohamed : « c'est très bien, la mets la bis dans la normal »)
+
+La version bis avec la photographie de l'IGN devient la maquette normale (`Maquette 3D - Docks des Alcools.html`, 5 976 247 octets), sans autre changement que le titre de la page. La version 19 est gardée dans `Archives\`. Il n'y a plus de fichier « version bis » ; sur GitHub, l'ancienne adresse `bis.html` renvoie à la page normale.
+Insertions de l'architecte (PC6, Architecture Patrick Mauger) : `2 - PC PCM AT DP\PCM1\A10_PC6_INSERTION.pdf` (06/23), A10.1 et A10.2 (02/24), A10.3 et A10.4 (04/24). Elles ne sont pas dans la maquette.
