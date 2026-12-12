@@ -323,3 +323,13 @@ Fabrication : `bis2.py` (appelé par `bis.py`), `calage.py`, `redresse.py`, `bat
 
 La version bis avec la photographie de l'IGN devient la maquette normale (`Maquette 3D - Docks des Alcools.html`, 5 976 247 octets), sans autre changement que le titre de la page. La version 19 est gardée dans `Archives\`. Il n'y a plus de fichier « version bis » ; sur GitHub, l'ancienne adresse `bis.html` renvoie à la page normale.
 Insertions de l'architecte (PC6, Architecture Patrick Mauger) : `2 - PC PCM AT DP\PCM1\A10_PC6_INSERTION.pdf` (06/23), A10.1 et A10.2 (02/24), A10.3 et A10.4 (04/24). Elles ne sont pas dans la maquette.
+
+## Version 21 du 12/12/2026 (demandes de Mohamed : ajouter les insertions du permis ; « arrange la bretelle du périph, c'est moche actuellement »)
+
+Fichier de 7 235 523 octets (5 976 247 en version 20, gardée dans `Archives\`). La maquette de l'architecte est identique (mêmes empreintes des 84 maillages).
+
+1/ Échangeur entièrement refait d'après la photographie de l'IGN : bretelle de l'A1 vers le périphérique, bretelle symétrique à l'est (jusque-là à plat), A1 à deux chaussées (elle était dessinée avec 22 m de large, la photographie en montre environ 43), périphérique courbe (il était dessiné droit, son bord nord à une vingtaine de mètres trop près du projet au droit de la halle : 49 m de la file M au lieu de 69 m environ), boucle et descente au sud. Tabliers d'un seul tenant, garde-corps continus, marquages, zébras, piles espacées de 22 à 34 m au lieu d'une tous les 4 à 7 m. Emprises relevées à la main sur la photographie (`voies.py`).
+2/ **Hauteurs non relevées** : le périphérique garde 14,6 m et l'A1 son profil (maquette Libeskind) ; la pente des bretelles, la descente du périphérique vers l'est et la hauteur de la bretelle est (5,45 m) sont estimées. Piles et voitures : position d'illustration. Écrans antibruit du périphérique retirés (aucun visible sur la photographie).
+3/ Insertions du permis : bouton « Insertions du permis » dans le menu, onglet dans la visionneuse, bouton à l'étape 3 et à la dernière étape de la présentation. Cinq planches PC6 d'Architecture Patrick Mauger (A10.1, A10, A10.2, A10.3, A10.4), images extraites des PDF de `2 - PC PCM AT DP\PCM1`, sans cartouche, signature ni tampon ; architecte, numéro et date rappelés en légende, mention Google Earth laissée visible sur l'image. Accès direct : `?plans=ins-1` à `ins-5`.
+4/ Mesures (portable chargé ce jour-là, en alternance avec la version 20) : ouverture 6,8 à 7,3 s contre 6,9 à 8,2 s ; rotation 35 à 43 images par seconde contre 37 à 41. Scénario complet conforme, aucune erreur. Non vérifié : vrai téléphone, Safari.
+Fabrication : `bis3.py`, `voies.py`, `ins.json`.
