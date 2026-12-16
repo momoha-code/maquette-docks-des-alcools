@@ -331,6 +331,26 @@ body.pres #coach,body.plans #coach,body.fiche #coach,body.lay #coach{display:non
 @media (max-height:820px){#side .btn{font-size:12.5px;min-height:25px;padding:2px 12px}#side .btn.go small{display:none}#side .ttl{margin:4px 6px 1px}#brand h1{font-size:17px;margin:3px 0 2px}}
 @media (max-height:750px){#side .btn{font-size:12px;min-height:22px;padding:1px 12px}#brand .k{display:none}#side .ttl{margin:3px 6px 1px}#side .btn.go{padding:5px 12px 5px 42px!important;margin-top:4px}}
 @media (pointer:coarse) and (max-height:1040px){#side .btn{min-height:40px}}
+
+/* visite à pied */
+#walk{display:none}
+body.walk #walk{display:block}
+body.walk #bar,body.walk #side,body.walk #panel,body.walk #menuBtn,body.walk #ficheBtn,body.walk #mini,body.walk #legend,body.walk #legend2,body.walk #hint,body.walk #coach,body.walk #compass,body.walk .lbl{display:none!important}
+#wtip{position:fixed;left:50%;top:14px;transform:translateX(-50%);padding:9px 18px;border-radius:14px;font-size:13px;line-height:1.45;z-index:30;text-align:center;max-width:calc(100vw - 28px);pointer-events:none;color:#fff}
+#wtip b{display:block;font-size:14px;margin-bottom:1px}
+#wtip .s{display:none}
+#wact{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:8px;padding:8px;border-radius:16px;z-index:30}
+#wpad{position:fixed;left:18px;bottom:18px;display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,56px);gap:6px;z-index:30;touch-action:none}
+#wpad button{font-size:20px;padding:0;border-radius:14px;color:#fff;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+#wpad button:active{background:rgba(214,162,91,.55)}
+#wpad [data-k=f]{grid-column:2;grid-row:1}#wpad [data-k=tl]{grid-column:1;grid-row:2}#wpad [data-k=b]{grid-column:2;grid-row:2}#wpad [data-k=tr]{grid-column:3;grid-row:2}
+#wmsg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:10px 18px;border-radius:12px;font-size:14px;z-index:31;opacity:0;transition:opacity .25s;pointer-events:none;color:#fff}
+#wmsg.on{opacity:1}
+body.walk canvas{cursor:grab}
+@media (max-width:900px), (pointer:coarse){
+  #wtip .l{display:none}#wtip .s{display:inline}
+  #wact{left:auto;right:14px;bottom:18px;transform:none;flex-direction:column;align-items:stretch}
+}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
@@ -420,6 +440,7 @@ body.pres #coach,body.plans #coach,body.fiche #coach,body.lay #coach{display:non
 <div id="bar" class="glass">
   <button class="btn" id="bHome" title="Revenir à la vue de départ">⌂&nbsp; Accueil</button>
   <button class="btn" id="bPres2" title="Lancer la présentation guidée">▶&nbsp; Présentation</button>
+  <button class="btn" id="bWalk" title="Parcourir le bâtiment à pied, à hauteur d’homme">Visite à pied</button>
   <div class="seg"><button class="btn on" id="bDay">Jour</button><button class="btn" id="bEve">Soir</button></div>
   <button class="btn" id="bLay" aria-label="Afficher ou masquer les calques">Calques</button>
   <div id="lay"><div class="seg"><button class="btn chk on" id="bPer">Périphérique</button><button class="btn chk on" id="bA1">Autoroute A1</button></div>
@@ -456,6 +477,12 @@ body.pres #coach,body.plans #coach,body.fiche #coach,body.lay #coach{display:non
   <div id="prNav"><span id="prSrc"></span><button class="btn" id="prPrev">‹&nbsp; Précédent</button><button class="btn on" id="prNext">Suivant&nbsp; ›</button></div>
 </div>
 
+<div id="walk" aria-hidden="true">
+  <div id="wtip" class="glass"><b>Visite à pied</b><span class="l">Flèches du clavier pour avancer et tourner (ou Z Q S D) · glisser pour regarder autour de soi · Maj pour aller plus vite · Échap pour quitter</span><span class="s">Flèches en bas à gauche pour avancer et tourner · glisser pour regarder autour de soi</span></div>
+  <div id="wact" class="glass"><button class="btn" id="wUp">▲&nbsp; Étage au-dessus</button><button class="btn" id="wDn">▼&nbsp; Étage au-dessous</button><button class="btn on" id="wX">✕&nbsp; Quitter la visite</button></div>
+  <div id="wpad"><button class="glass" data-k="f" aria-label="Avancer">▲</button><button class="glass" data-k="tl" aria-label="Tourner à gauche">◀</button><button class="glass" data-k="b" aria-label="Reculer">▼</button><button class="glass" data-k="tr" aria-label="Tourner à droite">▶</button></div>
+  <div id="wmsg" class="glass" role="status"></div>
+</div>
 <svg id="compass" class="glass" role="button" tabindex="0" aria-label="Remettre le nord en haut" viewBox="-50 -50 100 100"><g id="cg"><circle r="38" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1.5"/><path d="M0,-34 L9,4 L0,-3 L-9,4 Z" fill="#d6a25e"/><path d="M0,34 L9,-4 L0,3 L-9,-4 Z" fill="rgba(255,255,255,.45)"/><text x="0" y="-40" text-anchor="middle" font-size="13" fill="#fff" font-family="Segoe UI,Arial" font-weight="600" dy="4">N</text></g></svg>
 
 <script>
@@ -1971,36 +1998,90 @@ function halleCompute(L, sig){
 }
 // rives de la trémie et garde-corps vitré (verre de 1 m, main courante en aluminium), posés sur le plancher gardé
 // Structure métallique qui compense la suppression des poteaux et l'ouverture du plancher (profils indicatifs, non dimensionnés) :
-// poteaux HEB 400 le long des poteaux conservés, des deux côtés de la trémie, du rez-de-chaussée jusqu'aux poutres hautes ;
-// poutres hautes HEA 600 sous les noues des voûtes, d'une façade à l'autre, à la place des retombées en béton ;
-// poutres de liaison HEA 500 en tête de poteaux, le long de la trémie ; poutres de rive IPE 500 sous les bords du plancher.
+// poteaux HEB 400 le long des poteaux conservés, des deux côtés de la trémie, posés au sol sur platines ancrées ;
+// poutres-maîtresses reconstituées soudées de 1,20 m sous les noues, d'un poteau béton à l'autre, à la place des retombées en béton,
+// prolongées par des HEA 600 au-dessus des planchers gardés ; poutres de liaison HEA 500 en tête de poteaux ; rives IPE 500.
+// Assemblages boulonnés apparents : platines d'about et de tête, éclisses à mi-portée, raidisseurs d'âme, ancrages de pied (16/12/2026).
+M.frame = capify(std({ color: 0x5a616a, roughness: .5, metalness: .3 }));    // gris acier, assez clair pour lire semelles, raidisseurs et platines
+M.bolt = capify(std({ color: 0xc3c8cd, roughness: .36, metalness: .55 }));   // boulonnerie zinguée
 function halleSteel(tb){
-  const pos = [], nor = [], uv = [], ind = [];
+  const S = { pos: [], nor: [], uv: [], ind: [] }, B = { pos: [], nor: [], ind: [] };
   const add = (X0, X1, Y0, Y1, t0, t1) => { const g = boxGeo(Math.abs(Y1 - Y0), Math.abs(t1 - t0), Math.abs(X1 - X0)); g.translate((Y0 + Y1) / 2, (t0 + t1) / 2, -(X0 + X1) / 2);
-    const o = pos.length / 3; pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); uv.push(...g.attributes.uv.array); for (const i of g.index.array) ind.push(i + o); g.dispose(); };
-  const tf = .026, tw = .014;
-  const col = (X, Y, t0, t1, h = .4, b = .3) => { add(X - b / 2, X + b / 2, Y - h / 2, Y - h / 2 + tf, t0, t1); add(X - b / 2, X + b / 2, Y + h / 2 - tf, Y + h / 2, t0, t1); add(X - tw / 2, X + tw / 2, Y - h / 2 + tf, Y + h / 2 - tf, t0, t1); };
-  const beamY = (X, Y0, Y1, t0, t1, b = .3) => { add(X - b / 2, X + b / 2, Y0, Y1, t0, t0 + tf); add(X - b / 2, X + b / 2, Y0, Y1, t1 - tf, t1); add(X - tw / 2, X + tw / 2, Y0, Y1, t0 + tf, t1 - tf); };
-  const beamX = (Y, X0, X1, t0, t1, b = .3) => { add(X0, X1, Y - b / 2, Y + b / 2, t0, t0 + tf); add(X0, X1, Y - b / 2, Y + b / 2, t1 - tf, t1); add(X0, X1, Y - tw / 2, Y + tw / 2, t0 + tf, t1 - tf); };
-  const TOP = 7.54, Y1 = 6.42, Y2 = 20.18, DEEP = 8.14 - 1.8;   // poutre haute : 0,60 m au-dessus des planchers gardés, 1,80 m au droit de la trémie (16/12/2026)
+    const o = S.pos.length / 3; S.pos.push(...g.attributes.position.array); S.nor.push(...g.attributes.normal.array); S.uv.push(...g.attributes.uv.array); for (const i of g.index.array) S.ind.push(i + o); g.dispose(); };
+  // boulonnerie : prismes à six pans, dans le repère du bâtiment (X, Y, t), d'axe X (0), Y (1) ou vertical (2)
+  const L3 = q => [q[1], q[2], -q[0]];
+  const tri = (a, b, c, n) => { const p = [a, b, c].map(L3), m = L3(n), ux = p[1][0] - p[0][0], uy = p[1][1] - p[0][1], uz = p[1][2] - p[0][2], vx = p[2][0] - p[0][0], vy = p[2][1] - p[0][1], vz = p[2][2] - p[0][2];
+    if ((uy * vz - uz * vy) * m[0] + (uz * vx - ux * vz) * m[1] + (ux * vy - uy * vx) * m[2] < 0){ const q = p[1]; p[1] = p[2]; p[2] = q; }
+    const o = B.pos.length / 3; for (const q of p){ B.pos.push(q[0], q[1], q[2]); B.nor.push(m[0], m[1], m[2]); } B.ind.push(o, o + 1, o + 2); };
+  const hex = (X, Y, t, ax, a, b, r) => { const u = (ax + 1) % 3, w = (ax + 2) % 3, lo = Math.min(a, b), hi = Math.max(a, b), P = [], Q = [];
+    for (let k = 0; k < 6; k++){ const an = k * Math.PI / 3, p = [X, Y, t]; p[u] += Math.cos(an) * r; p[w] += Math.sin(an) * r; const q = p.slice(); p[ax] = lo; q[ax] = hi; P.push(p); Q.push(q); }
+    const nl = [0, 0, 0], nh = [0, 0, 0]; nl[ax] = -1; nh[ax] = 1;
+    for (let k = 0; k < 6; k++){ const j = (k + 1) % 6, an = (k + .5) * Math.PI / 3, n = [0, 0, 0]; n[u] = Math.cos(an); n[w] = Math.sin(an);
+      tri(P[k], P[j], Q[j], n); tri(P[k], Q[j], Q[k], n);
+      if (k > 0 && k < 5){ tri(P[0], P[k], P[k + 1], nl); tri(Q[0], Q[k], Q[k + 1], nh); } } };
+  let nb = 0;
+  const bolt = (X, Y, t, ax, s, grip, r = .024) => { const c = [X, Y, t][ax], g = grip / 2; nb++;   // tête du côté s, écrou et bout de tige de l'autre
+    hex(X, Y, t, ax, c + s * g, c + s * (g + .019), r); hex(X, Y, t, ax, c - s * g, c - s * (g + .023), r); hex(X, Y, t, ax, c - s * (g + .023), c - s * (g + .04), r * .5); };
+  const anchor = (X, Y, t) => { nb++; hex(X, Y, t, 2, t, t + .028, .03); hex(X, Y, t, 2, t + .028, t + .075, .014); };   // tige d'ancrage : écrou et tige filetée
+  // profil en I : couché selon Y (c = X de l'axe) ou selon X (c = Y de l'axe)
+  const I = (dir, c, a0, a1, t0, t1, b, tf, tw) => {
+    if (dir === 'Y'){ add(c - b / 2, c + b / 2, a0, a1, t0, t0 + tf); add(c - b / 2, c + b / 2, a0, a1, t1 - tf, t1); add(c - tw / 2, c + tw / 2, a0, a1, t0 + tf, t1 - tf); }
+    else { add(a0, a1, c - b / 2, c + b / 2, t0, t0 + tf); add(a0, a1, c - b / 2, c + b / 2, t1 - tf, t1); add(a0, a1, c - tw / 2, c + tw / 2, t0 + tf, t1 - tf); } };
+  const col = (X, Y, t0, t1) => { add(X - .15, X + .15, Y - .2, Y - .17, t0, t1); add(X - .15, X + .15, Y + .17, Y + .2, t0, t1); add(X - .008, X + .008, Y - .17, Y + .17, t0, t1); };   // HEB 400
+  const TOPB = 8.14, TOP = 7.54, DEEP = TOPB - 1.2, Y1 = 6.42, Y2 = 20.18, YA = 5.98, YB = 20.6, BASE = -.12, PT = .025;
+  const stiff = (X, Ys) => { add(X - .19, X - .01, Ys - .008, Ys + .008, DEEP + .04, TOPB - .04); add(X + .01, X + .19, Ys - .008, Ys + .008, DEEP + .04, TOPB - .04); };
+  const cols = [];
   for (const x of HLINES){
-    const X = x + .08, core = HCORE.some(([a, c]) => X > a && X < c), Ye = core ? 12.9 : Y2;   // en file I, le noyau porte au-delà de Y 12,9
-    beamY(X, .95, Y1, TOP, 8.14); beamY(X, Ye, 25.45, TOP, 8.14);     // parties au-dessus des planchers gardés (mezzanines à 7,14 m dessous)
-    beamY(X, Y1, Ye, DEEP, 8.14, .4);                                 // poutre-maîtresse de 1,80 m au-dessus de la trémie
-    col(X, Y1, -.12, DEEP);                                           // poteau côté voies ferrées
-    if (!core) col(X, Y2, -.12, DEEP);                                // poteau côté parvis (le noyau porte en file I)
-    add(X - .25, X + .25, Y1 - .25, Y1 + .25, -.14, -.12);            // platine
+    const X = x + .08, core = HCORE.some(([a, c]) => X > a && X < c), Ye = core ? 12.9 : YB;   // en file I, le noyau porte au-delà de Y 12,9
+    I('Y', X, .95, YA - PT, TOP, TOPB, .3, .025, .013); I('Y', X, Ye + PT, 25.45, TOP, TOPB, .3, .025, .013);   // HEA 600 au-dessus des planchers gardés (mezzanines à 7,14 m)
+    I('Y', X, YA + PT, Ye - PT, DEEP, TOPB, .4, .04, .02);                                                       // poutre-maîtresse de 1,20 m, d'un poteau béton à l'autre
+    for (const [Yp, s] of [[YA, 1], [Ye, -1]]){                                                                  // platines d'about dos à dos, boulonnées
+      add(X - .21, X + .21, Yp, Yp + s * PT, DEEP - .02, TOPB); add(X - .17, X + .17, Yp - s * PT, Yp, TOP - .04, TOPB);
+      for (const dx of [-.1, .1]) for (const t of [7.62, 7.76, 7.9, 8.04]) bolt(X + dx, Yp, t, 1, -s, 2 * PT);
+    }
+    const sB = core ? Ye - PT : Y2, n = Math.max(2, Math.round((sB - Y1) / 1.72)), Ym = (Y1 + sB) / 2;
+    for (let k = 1; k < n; k++){ const Ys = Y1 + k * (sB - Y1) / n; if (core || Math.abs(Ys - Ym) > .5) stiff(X, Ys); }   // raidisseurs d'âme courants
+    if (!core){                                                                                                   // éclissage boulonné à mi-portée : âme et semelles
+      for (const sx of [-1, 1]) add(X + sx * .01, X + sx * .024, Ym - .33, Ym + .33, DEEP + .13, TOPB - .13);
+      for (const dy of [-.24, -.09, .09, .24]) for (let k = 0; k < 6; k++) bolt(X, Ym + dy, DEEP + .21 + k * .156, 0, 1, .048);
+      add(X - .2, X + .2, Ym - .42, Ym + .42, DEEP - .016, DEEP);
+      for (const dx of [-.12, .12]) for (const dy of [-.33, -.21, -.09, .09, .21, .33]){ bolt(X + dx, Ym + dy, DEEP + .012, 2, -1, .056); bolt(X + dx, Ym + dy, TOPB - .02, 2, 1, .04); }
+    }
+    for (const Yc of core ? [Y1] : [Y1, Y2]){                                                                    // poteaux : côté voies ferrées, et côté parvis hors noyau
+      col(X, Yc, BASE + .03, DEEP - .03);
+      add(X - .2, X + .2, Yc - .21, Yc + .21, DEEP - .03, DEEP);                                                 // platine de tête, boulonnée sous la semelle
+      for (const dx of [-.17, .17]) for (const dy of [-.1, .1]) bolt(X + dx, Yc + dy, DEEP + .005, 2, -1, .07);
+      for (const dy of [-.185, .185]) stiff(X, Yc + dy);                                                         // raidisseurs d'appui au droit des semelles du poteau
+      add(X - .27, X + .27, Yc - .3, Yc + .3, BASE, BASE + .03);                                                 // platine de pied sur le dallage, quatre ancrages
+      for (const dx of [-.21, .21]) for (const dy of [-.23, .23]) anchor(X + dx, Yc + dy, BASE + .03);
+      for (const sy of [-1, 1]) add(X - .008, X + .008, Yc + sy * .2, Yc + sy * .29, BASE + .03, BASE + .2);     // goussets de pied
+      cols.push([X, Yc]);
+    }
   }
-  beamX(Y1, 32.1, 91.5, DEEP - .5, DEEP, .3);                           // poutres de liaison en tête de poteaux
-  beamX(Y2, 32.1, 47.4, DEEP - .5, DEEP, .3); beamX(Y2, 55.4, 88.1, DEEP - .5, DEEP, .3);
-  for (let k = 0; k < HV_OUT.length; k++){                            // poutres de rive sous le plancher découpé
+  // poutres de liaison HEA 500 en tête de poteaux : tronçons entre poteaux, platines d'about boulonnées à travers l'âme des poteaux
+  const tL1 = DEEP - .06, tL0 = tL1 - .49, rows = [tL0 + .1, (tL0 + tL1) / 2, tL1 - .1];
+  const tie = (Y, Xa, Xb) => { const st = [Xa, ...cols.filter(c => c[1] === Y && c[0] > Xa && c[0] < Xb).map(c => c[0]), Xb];
+    for (let i = 0; i < st.length - 1; i++){ const a = st[i] + (i ? .008 : 0), b = st[i + 1] - (i < st.length - 2 ? .008 : 0);
+      I('X', Y, a + .02, b - .02, tL0, tL1, .3, .023, .012);
+      add(a, a + .02, Y - .14, Y + .14, tL0 - .03, tL1 + .03); add(b - .02, b, Y - .14, Y + .14, tL0 - .03, tL1 + .03);
+      if (!i) for (const dy of [-.085, .085]) for (const t of rows) bolt(a + .01, Y + dy, t, 0, 1, .02);
+      if (i === st.length - 2) for (const dy of [-.085, .085]) for (const t of rows) bolt(b - .01, Y + dy, t, 0, -1, .02); }
+    for (const cx of st.slice(1, -1)) for (const dy of [-.085, .085]) for (const t of rows) bolt(cx, Y + dy, t, 0, 1, .056); };
+  tie(Y1, 32.1, 91.5); tie(Y2, 32.1, 47.4); tie(Y2, 55.4, 88.1);
+  for (let k = 0; k < HV_OUT.length; k++){                            // poutres de rive IPE 500 sous le plancher découpé
     const [xa, ya] = HV_OUT[k], [xb, yb] = HV_OUT[(k + 1) % HV_OUT.length], Lg = Math.hypot(xb - xa, yb - ya), nx = (yb - ya) / Lg, ny = -(xb - xa) / Lg;
-    if (Math.abs(nx) < .5) beamX(ya + ny * .1, Math.min(xa, xb), Math.max(xa, xb), tb - .5, tb, .2);
-    else beamY(xa + nx * .1, Math.min(ya, yb), Math.max(ya, yb), tb - .5, tb, .2);
+    if (Math.abs(nx) < .5) I('X', ya + ny * .1, Math.min(xa, xb), Math.max(xa, xb), tb - .5, tb, .2, .016, .0102);
+    else I('Y', xa + nx * .1, Math.min(ya, yb), Math.max(ya, yb), tb - .5, tb, .2, .016, .0102);
   }
+  for (const [cx, cy] of cols){ const s = cy === Y1 ? -1 : 1, face = cy + s * .2;   // attaches des rives sur les poteaux : fourrure et six boulons
+    add(cx - .13, cx + .13, face, face + s * .02, tb - .46, tb - .04);
+    for (const dx of [-.08, .08]) for (const t of [tb - .38, tb - .25, tb - .12]) bolt(cx + dx, face - s * .005, t, 1, -s, .05); }
   const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ind);
-  const m = new THREE.Mesh(g, M.steel); m.castShadow = true; m.receiveShadow = true; groups.halle.add(m); HALLE.steel = ind.length / 3;
+  g.setAttribute('position', new THREE.Float32BufferAttribute(S.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(S.nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(S.uv, 2)); g.setIndex(S.ind);
+  const m = new THREE.Mesh(g, M.frame); m.castShadow = true; m.receiveShadow = true; groups.halle.add(m); HALLE.steel = S.ind.length / 3;
+  const gb = new THREE.BufferGeometry();
+  gb.setAttribute('position', new THREE.Float32BufferAttribute(B.pos, 3)); gb.setAttribute('normal', new THREE.Float32BufferAttribute(B.nor, 3)); gb.setIndex(B.ind);
+  const mb = new THREE.Mesh(gb, M.bolt); mb.receiveShadow = true; mb.userData.nowalk = true; groups.halle.add(mb); HALLE.bolts = nb;
 }
 function halleRims(tb, tt, rimMat){
   const box = (mat, X0, X1, Y0, Y1, t0, t1, cast) => { const g = boxGeo(Math.abs(Y1 - Y0), Math.abs(t1 - t0), Math.abs(X1 - X0)); g.translate((Y0 + Y1) / 2, (t0 + t1) / 2, -(X0 + X1) / 2); const o = new THREE.Mesh(g, mat); o.castShadow = cast; o.receiveShadow = true; groups.halle.add(o); };
@@ -2749,7 +2830,7 @@ const TABS = {
     <div class="src">Hôtel dans le bâtiment A (faisabilité de décembre 2023)</div>
     <p>Le bâtiment A converti en hôtel de 103 chambres, sans changer son volume : 27 au rez-de-chaussée, 32 au premier, 32 au deuxième, 10 au troisième et 2 au quatrième. Les étages concernés sont éclairés.</p>
     <div class="src">Halle ouverte, sans poteaux au centre (étude du 16/12/2026)</div>
-    <p>Dans la halle B, de la file K à la file E, les poteaux de la file centrale sont retirés au rez-de-chaussée et au 1er étage, avec les cloisons des cellules qui se trouvaient sous la trémie. Le plancher du 1er étage est ouvert entre les deux autres files de poteaux : une trémie d’environ 14 m de large sur 60 m de long, détourée autour des deux blocs de sanitaires et d’escaliers, bordée d’un garde-corps vitré. Les planchers gardés le long des deux façades font environ 5 m de large. Les retombées de poutres en béton qui traversaient la nef sous les noues des voûtes sont retirées. Une structure métallique reprend les charges : un poteau en acier le long de chaque poteau conservé, de part et d’autre de la trémie, des poutres hautes sous les noues, d’une façade à l’autre, de 1,80 m de hauteur au droit de la trémie, des poutres de liaison en tête de poteaux et des poutres de rive sous les bords du plancher. Profils indicatifs (HEB 400, poutres reconstituées soudées de 1,80 m, HEA 600, HEA 500, IPE 500), non dimensionnés par un bureau d’études.</p>`,
+    <p>Dans la halle B, de la file K à la file E, les poteaux de la file centrale sont retirés au rez-de-chaussée et au 1er étage, avec les cloisons des cellules qui se trouvaient sous la trémie. Le plancher du 1er étage est ouvert entre les deux autres files de poteaux : une trémie d’environ 14 m de large sur 60 m de long, détourée autour des deux blocs de sanitaires et d’escaliers, bordée d’un garde-corps vitré. Les planchers gardés le long des deux façades font environ 5 m de large. Les retombées de poutres en béton qui traversaient la nef sous les noues des voûtes sont retirées. Une structure métallique reprend les charges : un poteau en acier le long de chaque poteau conservé, de part et d’autre de la trémie, des poutres hautes sous les noues, d’une façade à l’autre, de 1,20 m de hauteur au droit de la trémie, des poutres de liaison en tête de poteaux et des poutres de rive sous les bords du plancher. Les assemblages sont boulonnés : platines d’about et de tête, éclisses à mi-portée, platines de pied ancrées au dallage. Profils indicatifs (HEB 400, poutres reconstituées soudées de 1,20 m, HEA 600, HEA 500, IPE 500), non dimensionnés par un bureau d’études.</p>`,
   sources: `
     <div class="src">Permis de construire</div>
     ${kv('Permis initial', 'accordé le 23/03/2018')}${kv('Surface existante', '11 017 m²')}${kv('Surface créée', '5 518 m²')}${kv('Surface démolie', '6 362 m²')}${kv('Surface après travaux', '10 173 m²')}${kv('Destination au permis', 'bureaux')}${kv('Stationnement', '31 places au formulaire, 37 dans la notice de 2024')}
@@ -2938,8 +3019,10 @@ function animate(){
     const st = (explodeE > .015 ? 1 : 0) + (explodeE === explodeT ? 2 : 0); if (st !== RD.est){ RD.est = st; refreshVisibility(); }   // les visibilités ne changent qu'au début et à la fin de l'écartement
     trans = true;
   }
+  if (window.__walkTick) window.__walkTick(dt);
   controls.update();
-  const inside = camInside(); INSIDE.value = inside; fitDepth(inside);
+  const inside = camInside(); INSIDE.value = inside;
+  if (window.__walk && window.__walk.on){ if (camera.near !== .12){ camera.near = .12; camera.updateProjectionMatrix(); } } else fitDepth(inside);
   const plansOn = document.body.classList.contains('plans');
   const dist2 = camera.position.distanceToSquared(controls.target), moving = !camera.position.equals(RD.p) || !camera.quaternion.equals(RD.q);
   if (tween || trans || (moving && (camera.position.distanceToSquared(RD.p) > dist2 * 3e-8 || 1 - Math.abs(camera.quaternion.dot(RD.q)) > 2e-9))) RD.mv = now;
@@ -3097,6 +3180,174 @@ document.getElementById('wFree').onclick = () => { welDone();
   const v = camera.position.clone().sub(controls.target).applyAxisAngle(new V3(0, 1, 0), -.24).multiplyScalar(1.1); camera.position.copy(controls.target).add(v); goView('aerienne'); if (tween) tween.dur = 1.9;
   showCoach(1900); };
 
+/* ------------------------------ visite à pied : à hauteur d'homme, sans traverser les murs ------------------------------ */
+// Les triangles visibles du bâtiment sont rangés dans une grille de 1 m. Le corps est une boîte de 54 cm de côté, de 0,60 à 1,70 m
+// au-dessus des pieds : les marches de moins de 55 cm se montent, tout le reste arrête (murs, poteaux, garde-corps, menuiseries).
+// Un vitrage ne se franchit que de plain-pied, là où le sol continue de l'autre côté : il tient lieu de porte.
+const WK = { x0: -38, z0: -78, nx: 74, nz: 170, eye: 1.65, hw: .27, step: .55, fs: [[0, 0], [.13, 0], [-.13, 0], [0, .13], [0, -.13]], near: [[0, 0]] };
+for (const r of [.6, 1.2, 1.8]) for (let k = 0; k < 8; k++) WK.near.push([Math.cos(k * Math.PI / 4) * r, Math.sin(k * Math.PI / 4) * r]);
+const WTX = {"noUp": "Pas d’étage au-dessus à cet endroit", "noDn": "Pas d’étage au-dessous à cet endroit"};
+const WALK = { on: false, feet: new V3(), yaw: 0, pitch: 0, keys: new Set(), push: 0, G: null, key: '', drag: null, hitF: 0, sav: null, msgT: 0 };
+window.__walk = WALK;
+function walkBuild(){
+  const key = futur + '/' + (showN2 ? 1 : 0);
+  if (WALK.G && WALK.key === key) return;
+  scene.updateMatrixWorld(true);
+  const roots = [groups.env, groups.ground, groups.land]; if (FUT[futur] && groups[FUT[futur]]) roots.push(groups[FUT[futur]]);
+  let T = new Float32Array(9 * 262144), F = new Uint8Array(262144), nT = 0;
+  const A = new V3(), B = new V3(), C = new V3(), mi = new THREE.Matrix4(), mw = new THREE.Matrix4(), x1 = WK.x0 + WK.nx, z1 = WK.z0 + WK.nz;
+  const eat = (o, mat, fl) => { const p = o.geometry.attributes.position, ix = o.geometry.index ? o.geometry.index.array : null, n = ix ? ix.length : p.count;
+    for (let t = 0; t + 2 < n; t += 3){
+      A.fromBufferAttribute(p, ix ? ix[t] : t).applyMatrix4(mat); B.fromBufferAttribute(p, ix ? ix[t + 1] : t + 1).applyMatrix4(mat); C.fromBufferAttribute(p, ix ? ix[t + 2] : t + 2).applyMatrix4(mat);
+      if (Math.max(A.x, B.x, C.x) < WK.x0 || Math.min(A.x, B.x, C.x) > x1 || Math.max(A.z, B.z, C.z) < WK.z0 || Math.min(A.z, B.z, C.z) > z1 || Math.min(A.y, B.y, C.y) > 45) continue;
+      if (nT === F.length){ const T2 = new Float32Array(T.length * 2); T2.set(T); T = T2; const F2 = new Uint8Array(F.length * 2); F2.set(F); F = F2; }
+      const q = nT * 9; T[q] = A.x; T[q + 1] = A.y; T[q + 2] = A.z; T[q + 3] = B.x; T[q + 4] = B.y; T[q + 5] = B.z; T[q + 6] = C.x; T[q + 7] = C.y; T[q + 8] = C.z; F[nT++] = fl; } };
+  for (const g of roots) g.traverse(o => {
+    if (!o.isMesh || !o.geometry || !o.geometry.attributes.position || o.userData.nowalk || BBM.includes(o.material)) return;
+    for (let q = o; q && q !== g; q = q.parent) if (!q.visible) return;
+    const c = o.userData.c, fl = c === 'glass' ? 1 : ((c === 'roof' || c === 'skyl') ? 2 : 0);   // 1 : vitrage (porte de plain-pied) ; 2 : couverture (on ne s'y tient pas)
+    if (o.isInstancedMesh){ if (g === groups.land) return;
+      for (let k = 0; k < o.count; k++){ o.getMatrixAt(k, mi); if (Math.abs(mi.determinant()) < 1e-9) continue; mw.multiplyMatrices(o.matrixWorld, mi); eat(o, mw, fl); } }
+    else eat(o, o.matrixWorld, fl); });
+  const N = WK.nx * WK.nz, cnt = new Uint32Array(N + 1);
+  const span = (t, fn) => { const q = t * 9, i0 = Math.max(0, Math.floor(Math.min(T[q], T[q + 3], T[q + 6]) - WK.x0)), i1 = Math.min(WK.nx - 1, Math.floor(Math.max(T[q], T[q + 3], T[q + 6]) - WK.x0)),
+    j0 = Math.max(0, Math.floor(Math.min(T[q + 2], T[q + 5], T[q + 8]) - WK.z0)), j1 = Math.min(WK.nz - 1, Math.floor(Math.max(T[q + 2], T[q + 5], T[q + 8]) - WK.z0));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) fn(j * WK.nx + i); };
+  for (let t = 0; t < nT; t++) span(t, c => { cnt[c + 1]++; });
+  for (let c = 0; c < N; c++) cnt[c + 1] += cnt[c];
+  const lst = new Uint32Array(cnt[N]), at = cnt.slice(0, N);
+  for (let t = 0; t < nT; t++) span(t, c => { lst[at[c]++] = t; });
+  WALK.G = { T, F, cnt, lst, nT, mark: new Uint32Array(nT), stamp: 0 }; WALK.key = key;
+}
+// premier triangle rencontré sur le segment qui part de (px, py, pz) et court sur (dx, dy, dz) : rend sa position de 0 à 1, ou 2 si rien
+function walkRay(px, py, pz, dx, dy, dz){
+  const G = WALK.G, T = G.T, st = ++G.stamp; let best = 2;
+  const i0 = Math.max(0, Math.floor(Math.min(px, px + dx) - WK.x0)), i1 = Math.min(WK.nx - 1, Math.floor(Math.max(px, px + dx) - WK.x0)), j0 = Math.max(0, Math.floor(Math.min(pz, pz + dz) - WK.z0)), j1 = Math.min(WK.nz - 1, Math.floor(Math.max(pz, pz + dz) - WK.z0));
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++){ const c = j * WK.nx + i;
+    for (let q = G.cnt[c]; q < G.cnt[c + 1]; q++){ const t = G.lst[q]; if (G.mark[t] === st) continue; G.mark[t] = st;
+      const o = t * 9, e1x = T[o + 3] - T[o], e1y = T[o + 4] - T[o + 1], e1z = T[o + 5] - T[o + 2], e2x = T[o + 6] - T[o], e2y = T[o + 7] - T[o + 1], e2z = T[o + 8] - T[o + 2];
+      const hx = dy * e2z - dz * e2y, hy = dz * e2x - dx * e2z, hz = dx * e2y - dy * e2x, a = e1x * hx + e1y * hy + e1z * hz; if (a > -1e-10 && a < 1e-10) continue;
+      const f = 1 / a, sx = px - T[o], sy = py - T[o + 1], sz = pz - T[o + 2], u = f * (sx * hx + sy * hy + sz * hz); if (u < -1e-6 || u > 1.000001) continue;
+      const qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x, v = f * (dx * qx + dy * qy + dz * qz); if (v < -1e-6 || u + v > 1.000001) continue;
+      const k = f * (e2x * qx + e2y * qy + e2z * qz); if (k >= 0 && k < best){ best = k; WALK.hitF = G.F[t]; } } }
+  return best;
+}
+// le corps placé là touche-t-il quelque chose ? 0 : rien ; 1 : un vitrage seulement ; 2 : un obstacle (boîte contre triangles, axes séparateurs)
+const WV = new Float64Array(9);
+function walkSep(ex, ey, ez, hx, hy, hz){
+  let p0 = ey * WV[2] - ez * WV[1], p1 = ey * WV[5] - ez * WV[4], p2 = ey * WV[8] - ez * WV[7], r = hy * Math.abs(ez) + hz * Math.abs(ey);
+  if (Math.min(p0, p1, p2) > r || Math.max(p0, p1, p2) < -r) return true;
+  p0 = ez * WV[0] - ex * WV[2]; p1 = ez * WV[3] - ex * WV[5]; p2 = ez * WV[6] - ex * WV[8]; r = hx * Math.abs(ez) + hz * Math.abs(ex);
+  if (Math.min(p0, p1, p2) > r || Math.max(p0, p1, p2) < -r) return true;
+  p0 = ex * WV[1] - ey * WV[0]; p1 = ex * WV[4] - ey * WV[3]; p2 = ex * WV[7] - ey * WV[6]; r = hx * Math.abs(ey) + hy * Math.abs(ex);
+  return Math.min(p0, p1, p2) > r || Math.max(p0, p1, p2) < -r;
+}
+function walkHit(cx, fy, cz){
+  const G = WALK.G, T = G.T, hx = WK.hw, hy = .55, hz = WK.hw, cy = fy + 1.15, st = ++G.stamp; let gl = 0;
+  const i0 = Math.max(0, Math.floor(cx - hx - WK.x0)), i1 = Math.min(WK.nx - 1, Math.floor(cx + hx - WK.x0)), j0 = Math.max(0, Math.floor(cz - hz - WK.z0)), j1 = Math.min(WK.nz - 1, Math.floor(cz + hz - WK.z0));
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++){ const c = j * WK.nx + i;
+    for (let q = G.cnt[c]; q < G.cnt[c + 1]; q++){ const t = G.lst[q]; if (G.mark[t] === st) continue; G.mark[t] = st;
+      const o = t * 9; for (let k = 0; k < 9; k += 3){ WV[k] = T[o + k] - cx; WV[k + 1] = T[o + k + 1] - cy; WV[k + 2] = T[o + k + 2] - cz; }
+      if (Math.min(WV[0], WV[3], WV[6]) > hx || Math.max(WV[0], WV[3], WV[6]) < -hx || Math.min(WV[1], WV[4], WV[7]) > hy || Math.max(WV[1], WV[4], WV[7]) < -hy || Math.min(WV[2], WV[5], WV[8]) > hz || Math.max(WV[2], WV[5], WV[8]) < -hz) continue;
+      const ax = WV[3] - WV[0], ay = WV[4] - WV[1], az = WV[5] - WV[2], bx = WV[6] - WV[3], by = WV[7] - WV[4], bz = WV[8] - WV[5];
+      const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
+      if (Math.abs(nx * WV[0] + ny * WV[1] + nz * WV[2]) > hx * Math.abs(nx) + hy * Math.abs(ny) + hz * Math.abs(nz)) continue;
+      if (walkSep(ax, ay, az, hx, hy, hz) || walkSep(bx, by, bz, hx, hy, hz) || walkSep(WV[0] - WV[6], WV[1] - WV[7], WV[2] - WV[8], hx, hy, hz)) continue;
+      if (G.F[t] === 1) gl = 1; else return 2; } }
+  return gl;
+}
+const walkGround = (x, y, z, len) => { const k = walkRay(x, y, z, 0, -len, 0); return k > 1 ? null : y - k * len; };   // hauteur du premier sol sous le point
+function walkFloorAt(x, fy, z){ let best = null; for (const [ox, oz] of WK.fs){ const g = walkGround(x + ox, fy + WK.step, z + oz, 40); if (g !== null && (best === null || g > best)) best = g; } return best; }
+// le corps peut-il se placer en (x, z) ? rend la hauteur du sol à cet endroit, ou null
+function walkCan(x, z){
+  const f = WALK.feet; if (x < WK.x0 + 1 || x > WK.x0 + WK.nx - 1 || z < WK.z0 + 1 || z > WK.z0 + WK.nz - 1) return null;
+  const h = walkHit(x, f.y, z); if (h === 2) return null;
+  const g = walkFloorAt(x, f.y, z); if (g === null || g < f.y - 1.3) return null;   // pas de sol, ou plus de 1,30 m à descendre : le vide ne se franchit pas
+  if (h === 1 && Math.abs(g - f.y) > .3) return null;                                // un vitrage ne se passe que de plain-pied
+  return g;
+}
+// hauteurs où l'on peut se tenir à cet aplomb, du haut vers le bas (1,75 m libres au-dessus ; ni voûte ni verrière)
+function walkLevels(x, z){
+  const out = []; let y = 32;
+  for (let k = 0; k < 48 && y > -9; k++){ const len = y + 9, q = walkRay(x, y, z, 0, -len, 0); if (q > 1) break;
+    const yc = y - q * len, fl = WALK.hitF; if (fl !== 2 && walkRay(x, yc + .08, z, 0, 1.75, 0) > 1) out.push(yc); y = yc - .03; }
+  return out;
+}
+function walkStand(x, y, z){   // un vrai sol (pas le dessus d'un mur ou d'une poutre), et la place du corps
+  for (const [ox, oz] of [[.3, 0], [-.3, 0], [0, .3], [0, -.3]]){ const g = walkGround(x + ox, y + .3, z + oz, 1); if (g === null || Math.abs(g - y) > .2) return false; }
+  return walkHit(x, y, z) !== 2;
+}
+function walkMsg(t){ const e = document.getElementById('wmsg'); e.textContent = t; e.classList.add('on'); clearTimeout(WALK.msgT); WALK.msgT = setTimeout(() => e.classList.remove('on'), 2400); }
+function walkLevel(up){
+  const f = WALK.feet;
+  for (const [ox, oz] of WK.near){ const x = f.x + ox, z = f.z + oz, L = walkLevels(x, z).filter(y => (up ? y > f.y + 1.5 : y < f.y - 1.5) && walkStand(x, y, z));
+    if (L.length){ f.set(x, up ? Math.min(...L) : Math.max(...L), z); WALK.push = 0; walkPose(); window.__kick(); return true; } }
+  walkMsg(up ? WTX.noUp : WTX.noDn); return false;
+}
+function walkPose(){ const f = WALK.feet, cp = Math.cos(WALK.pitch), y = f.y + WK.eye;
+  camera.position.set(f.x, y, f.z); controls.target.set(f.x - Math.sin(WALK.yaw) * cp * 2, y + Math.sin(WALK.pitch) * 2, f.z - Math.cos(WALK.yaw) * cp * 2); }
+function walkStart(){
+  if (WALK.on) return;
+  if (presI >= 0) presStop(); closePlans(); layOff(); coachOff(); hideHint(); setPanel(false); setSide(false);
+  goView(futur === 'halle' ? 'halle' : 'interieur'); tween = null;
+  walkBuild();
+  let st = null;   // départ au rez-de-chaussée, dans la nef de la halle B, regard dans l'axe du bâtiment
+  for (const [X, Y] of [[57.5, 15.5], [66.8, 9.6], [60, 17], [75, 9.6], [45, 9.6], [66.8, 3.5]]){ const p = W(X, Y, 0);
+    for (const [ox, oz] of WK.near){ const x = p.x + ox, z = p.z + oz, L = walkLevels(x, z).filter(y => y > -1 && y < 1.2 && walkStand(x, y, z)); if (L.length){ st = [x, Math.min(...L), z]; break; } }
+    if (st) break; }
+  if (!st){ refreshVisibility(); setSide(innerWidth >= 1280); return; }
+  WALK.feet.set(st[0], st[1], st[2]); WALK.yaw = 0; WALK.pitch = 0; WALK.keys.clear(); WALK.push = 0; WALK.drag = null;
+  WALK.sav = { fov: camera.fov, minD: controls.minDistance, minP: controls.minPolarAngle };
+  controls.enabled = false; controls.minDistance = .5; controls.minPolarAngle = 0; controls.maxPolarAngle = Math.PI;
+  camera.fov = 60; camera.updateProjectionMatrix();
+  WALK.on = true; document.body.classList.add('walk'); document.getElementById('walk').setAttribute('aria-hidden', 'false');
+  walkPose(); window.__kick();
+}
+function walkStop(){
+  if (!WALK.on) return;
+  WALK.on = false; WALK.keys.clear(); WALK.drag = null; document.body.classList.remove('walk'); document.getElementById('walk').setAttribute('aria-hidden', 'true');
+  camera.fov = WALK.sav.fov; camera.updateProjectionMatrix();
+  controls.enabled = true; controls.minDistance = WALK.sav.minD; controls.minPolarAngle = WALK.sav.minP;
+  setSide(innerWidth >= 1280); goView(futur === 'halle' ? 'halle' : 'interieur');
+}
+window.__walkTick = dt => {
+  if (!WALK.on) return;
+  const K = WALK.keys, f = WALK.feet, turn = (K.has('tl') ? 1 : 0) - (K.has('tr') ? 1 : 0);
+  if (turn) WALK.yaw += turn * 1.5 * dt;
+  let mf = (K.has('f') ? 1 : 0) - (K.has('b') ? 1 : 0), ms = (K.has('r') ? 1 : 0) - (K.has('l') ? 1 : 0), d = (K.has('run') ? 4.2 : 1.8) * dt;
+  if (!mf && !ms && WALK.push){ const s = Math.sign(WALK.push), q = Math.min(Math.abs(WALK.push), 5 * dt); WALK.push -= s * q; mf = s; d = q; }   // molette : quelques pas
+  if (mf || ms){
+    const n = Math.hypot(mf, ms), sy = Math.sin(WALK.yaw), cy = Math.cos(WALK.yaw), ns = Math.max(1, Math.ceil(d / .18)), dx = (-sy * mf + cy * ms) / n * d / ns, dz = (-cy * mf - sy * ms) / n * d / ns;
+    for (let i = 0; i < ns; i++){   // par petits pas ; contre un obstacle, on glisse le long
+      if (walkCan(f.x + dx, f.z + dz) !== null){ f.x += dx; f.z += dz; }
+      else if (Math.abs(dx) > 1e-5 && walkCan(f.x + dx, f.z) !== null) f.x += dx;
+      else if (Math.abs(dz) > 1e-5 && walkCan(f.x, f.z + dz) !== null) f.z += dz;
+      else { WALK.push = 0; break; } }
+  }
+  const g = walkFloorAt(f.x, f.y, f.z);   // les pieds suivent le sol : montée douce, descente à 5 m/s
+  if (g !== null && Math.abs(g - f.y) > 1e-4) f.y = g > f.y ? f.y + (g - f.y) * Math.min(1, dt * 14) : Math.max(g, f.y - 5 * dt);
+  walkPose();
+};
+{ const cv = renderer.domElement, CODE = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', KeyD: 'r', ArrowLeft: 'tl', ArrowRight: 'tr', ShiftLeft: 'run', ShiftRight: 'run' };
+  addEventListener('keydown', e => { if (!WALK.on) return;
+    if (e.key === 'Escape'){ walkStop(); e.stopImmediatePropagation(); return; }
+    const k = CODE[e.code]; if (k && !e.ctrlKey && !e.metaKey && !e.altKey){ WALK.keys.add(k); e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  addEventListener('keyup', e => { const k = CODE[e.code]; if (k) WALK.keys.delete(k); }, true);
+  addEventListener('blur', () => WALK.keys.clear());
+  cv.addEventListener('pointerdown', e => { if (!WALK.on) return; WALK.drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; try { cv.setPointerCapture(e.pointerId); } catch (er) {} });
+  cv.addEventListener('pointermove', e => { const g = WALK.drag; if (!WALK.on || !g || g.id !== e.pointerId) return;   // on tire l'image : glisser à droite tourne la tête à gauche
+    WALK.yaw += (e.clientX - g.x) * .0042; WALK.pitch = Math.max(-1.3, Math.min(1.3, WALK.pitch + (e.clientY - g.y) * .0042)); g.x = e.clientX; g.y = e.clientY; });
+  for (const ev of ['pointerup', 'pointercancel']) cv.addEventListener(ev, e => { if (WALK.drag && WALK.drag.id === e.pointerId) WALK.drag = null; });
+  cv.addEventListener('wheel', e => { if (WALK.on) WALK.push = Math.max(-3, Math.min(3, WALK.push - Math.sign(e.deltaY) * .9)); }, { passive: true });
+  document.querySelectorAll('#wpad [data-k]').forEach(b => { const k = b.dataset.k;
+    b.addEventListener('pointerdown', e => { e.preventDefault(); WALK.keys.add(k); try { b.setPointerCapture(e.pointerId); } catch (er) {} });
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => WALK.keys.delete(k));
+    b.addEventListener('contextmenu', e => e.preventDefault()); });
+  document.getElementById('bWalk').onclick = e => { e.currentTarget.blur(); walkStart(); };
+  document.getElementById('wX').onclick = e => { e.currentTarget.blur(); walkStop(); };
+  document.getElementById('wUp').onclick = e => { e.currentTarget.blur(); walkLevel(true); };
+  document.getElementById('wDn').onclick = e => { e.currentTarget.blur(); walkLevel(false); };
+}
 window.__dbg = { THREE, scene, camera, controls, groups, W, PACKM, PM, M, renderer };
 if (q.get('periph') === '0') document.getElementById('bPer').click();
 if (q.get('a1') === '0') document.getElementById('bA1').click();
