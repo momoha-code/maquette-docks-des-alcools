@@ -1982,16 +1982,17 @@ function halleSteel(tb){
   const col = (X, Y, t0, t1, h = .4, b = .3) => { add(X - b / 2, X + b / 2, Y - h / 2, Y - h / 2 + tf, t0, t1); add(X - b / 2, X + b / 2, Y + h / 2 - tf, Y + h / 2, t0, t1); add(X - tw / 2, X + tw / 2, Y - h / 2 + tf, Y + h / 2 - tf, t0, t1); };
   const beamY = (X, Y0, Y1, t0, t1, b = .3) => { add(X - b / 2, X + b / 2, Y0, Y1, t0, t0 + tf); add(X - b / 2, X + b / 2, Y0, Y1, t1 - tf, t1); add(X - tw / 2, X + tw / 2, Y0, Y1, t0 + tf, t1 - tf); };
   const beamX = (Y, X0, X1, t0, t1, b = .3) => { add(X0, X1, Y - b / 2, Y + b / 2, t0, t0 + tf); add(X0, X1, Y - b / 2, Y + b / 2, t1 - tf, t1); add(X0, X1, Y - tw / 2, Y + tw / 2, t0 + tf, t1 - tf); };
-  const TOP = 7.54, Y1 = 6.42, Y2 = 20.18;   // dessous des poutres hautes (dessous des anciennes retombées) ; axes des poteaux, côté trémie
+  const TOP = 7.54, Y1 = 6.42, Y2 = 20.18, DEEP = 8.14 - 1.8;   // poutre haute : 0,60 m au-dessus des planchers gardés, 1,80 m au droit de la trémie (16/12/2026)
   for (const x of HLINES){
-    const X = x + .08;
-    beamY(X, .95, 25.45, TOP, 8.14);                                 // poutre haute sous la noue
-    col(X, Y1, -.12, TOP);                                            // poteau côté voies ferrées
-    if (!HCORE.some(([a, c]) => X > a && X < c)) col(X, Y2, -.12, TOP);   // poteau côté parvis (le noyau porte en file I)
+    const X = x + .08, core = HCORE.some(([a, c]) => X > a && X < c), Ye = core ? 12.9 : Y2;   // en file I, le noyau porte au-delà de Y 12,9
+    beamY(X, .95, Y1, TOP, 8.14); beamY(X, Ye, 25.45, TOP, 8.14);     // parties au-dessus des planchers gardés (mezzanines à 7,14 m dessous)
+    beamY(X, Y1, Ye, DEEP, 8.14, .4);                                 // poutre-maîtresse de 1,80 m au-dessus de la trémie
+    col(X, Y1, -.12, DEEP);                                           // poteau côté voies ferrées
+    if (!core) col(X, Y2, -.12, DEEP);                                // poteau côté parvis (le noyau porte en file I)
     add(X - .25, X + .25, Y1 - .25, Y1 + .25, -.14, -.12);            // platine
   }
-  beamX(Y1, 32.1, 91.5, TOP - .5, TOP, .3);                           // poutres de liaison en tête de poteaux
-  beamX(Y2, 32.1, 47.4, TOP - .5, TOP, .3); beamX(Y2, 55.4, 88.1, TOP - .5, TOP, .3);
+  beamX(Y1, 32.1, 91.5, DEEP - .5, DEEP, .3);                           // poutres de liaison en tête de poteaux
+  beamX(Y2, 32.1, 47.4, DEEP - .5, DEEP, .3); beamX(Y2, 55.4, 88.1, DEEP - .5, DEEP, .3);
   for (let k = 0; k < HV_OUT.length; k++){                            // poutres de rive sous le plancher découpé
     const [xa, ya] = HV_OUT[k], [xb, yb] = HV_OUT[(k + 1) % HV_OUT.length], Lg = Math.hypot(xb - xa, yb - ya), nx = (yb - ya) / Lg, ny = -(xb - xa) / Lg;
     if (Math.abs(nx) < .5) beamX(ya + ny * .1, Math.min(xa, xb), Math.max(xa, xb), tb - .5, tb, .2);
@@ -2748,7 +2749,7 @@ const TABS = {
     <div class="src">Hôtel dans le bâtiment A (faisabilité de décembre 2023)</div>
     <p>Le bâtiment A converti en hôtel de 103 chambres, sans changer son volume : 27 au rez-de-chaussée, 32 au premier, 32 au deuxième, 10 au troisième et 2 au quatrième. Les étages concernés sont éclairés.</p>
     <div class="src">Halle ouverte, sans poteaux au centre (étude du 16/12/2026)</div>
-    <p>Dans la halle B, de la file K à la file E, les poteaux de la file centrale sont retirés au rez-de-chaussée et au 1er étage, avec les cloisons des cellules qui se trouvaient sous la trémie. Le plancher du 1er étage est ouvert entre les deux autres files de poteaux : une trémie d’environ 14 m de large sur 60 m de long, détourée autour des deux blocs de sanitaires et d’escaliers, bordée d’un garde-corps vitré. Les planchers gardés le long des deux façades font environ 5 m de large. Les retombées de poutres en béton qui traversaient la nef sous les noues des voûtes sont retirées. Une structure métallique reprend les charges : un poteau en acier le long de chaque poteau conservé, de part et d’autre de la trémie, des poutres hautes sous les noues, d’une façade à l’autre, des poutres de liaison en tête de poteaux et des poutres de rive sous les bords du plancher. Profils indicatifs (HEB 400, HEA 600, HEA 500, IPE 500), non dimensionnés par un bureau d’études.</p>`,
+    <p>Dans la halle B, de la file K à la file E, les poteaux de la file centrale sont retirés au rez-de-chaussée et au 1er étage, avec les cloisons des cellules qui se trouvaient sous la trémie. Le plancher du 1er étage est ouvert entre les deux autres files de poteaux : une trémie d’environ 14 m de large sur 60 m de long, détourée autour des deux blocs de sanitaires et d’escaliers, bordée d’un garde-corps vitré. Les planchers gardés le long des deux façades font environ 5 m de large. Les retombées de poutres en béton qui traversaient la nef sous les noues des voûtes sont retirées. Une structure métallique reprend les charges : un poteau en acier le long de chaque poteau conservé, de part et d’autre de la trémie, des poutres hautes sous les noues, d’une façade à l’autre, de 1,80 m de hauteur au droit de la trémie, des poutres de liaison en tête de poteaux et des poutres de rive sous les bords du plancher. Profils indicatifs (HEB 400, poutres reconstituées soudées de 1,80 m, HEA 600, HEA 500, IPE 500), non dimensionnés par un bureau d’études.</p>`,
   sources: `
     <div class="src">Permis de construire</div>
     ${kv('Permis initial', 'accordé le 23/03/2018')}${kv('Surface existante', '11 017 m²')}${kv('Surface créée', '5 518 m²')}${kv('Surface démolie', '6 362 m²')}${kv('Surface après travaux', '10 173 m²')}${kv('Destination au permis', 'bureaux')}${kv('Stationnement', '31 places au formulaire, 37 dans la notice de 2024')}
