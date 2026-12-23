@@ -404,7 +404,7 @@ body>header,#bar,#tools,#niv,#side,#etat,#ign,#menuBtn,#ficheBtn,#mini,#panel,#h
 #u-corps h3{margin:16px 0 7px;font-size:14px;font-weight:600;color:var(--ud);line-height:1.3}
 #u-corps h3:first-child{margin-top:2px}
 #u-corps p.a{margin:4px 0 8px;font-size:14px;color:var(--ud)}
-.ug{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.ug{display:grid;grid-template-columns:1fr 1fr;gap:7px}.ug[role=radiogroup]>button:last-child:nth-child(odd){grid-column:1/-1}
 .ug button{text-align:left}
 .ug button.l{grid-column:1/-1}
 .ug button[aria-pressed=true],.ug button[aria-checked=true]{background:var(--ua);color:var(--ut);border-color:var(--ua);font-weight:650}
@@ -423,6 +423,9 @@ body>header,#bar,#tools,#niv,#side,#etat,#ign,#menuBtn,#ficheBtn,#mini,#panel,#h
 #u-corps details{border-top:1px solid var(--ul);margin-top:12px}#u-corps summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
 #u-corps summary::before{content:"›";margin-right:10px;font-size:20px;transition:transform .15s}#u-corps details[open] summary::before{transform:rotate(90deg)}
 .ui-txt{font-size:15px;-webkit-user-select:text;user-select:text}.ui-txt ul{padding-left:18px;margin:6px 0}.ui-txt li{margin:0 0 6px}.ui-txt h2{font-size:16px!important;margin:16px 0 4px!important;padding:0!important}
+.ulg{display:flex;flex-wrap:wrap;gap:5px 12px;margin:9px 0 2px;font-size:13px;line-height:1.3;color:var(--ud)}.ulg[hidden]{display:none}.ulg span{display:inline-flex;align-items:center;gap:6px}.ulg i{flex:none;width:11px;height:11px;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+/* ossature seule : ni rappel de projet ni crédit photo, le site n'est pas affiché */
+body.seule #u-tete button,body.seule #u-credit{display:none}
 /* présentation */
 #u-pres{position:fixed;left:50%;transform:translateX(-50%);bottom:var(--ub);z-index:22;width:min(620px,calc(100vw - 24px));padding:12px 14px 12px 16px}
 #u-pres h2{margin:0 48px 4px 0;font-size:19px;font-weight:650;line-height:1.2}
@@ -464,6 +467,7 @@ body.u-pied #lab,body.seule #lab{display:none}
  #u-barre{padding:4px}#u-barre button{min-height:44px;padding:6px 11px}
  #u-panneau,#card.uf{width:300px;top:calc(var(--uh) + 52px);max-height:calc(100dvh - 84px)}
  body.u-ouvert #u-barre,body.u-fiche #u-barre{left:calc((100vw - 312px)/2)}
+ body.u-ouvert #u-barre button,body.u-fiche #u-barre button{font-size:0;gap:0;padding:6px 10px}body.u-ouvert #u-barre .n,body.u-fiche #u-barre .n{font-size:12.5px;margin-left:4px}
  #u-pres{left:auto;right:var(--ur);transform:none;width:310px;bottom:var(--ub);max-height:calc(100dvh - 36px);overflow:auto;padding:10px 12px}#u-pres p{font-size:14px;line-height:1.35}#u-pres h2{font-size:16px}#u-pres .bt{margin-top:8px;gap:5px}#u-pres .bt .s{min-width:88px}
 }
 @media(prefers-reduced-motion:reduce){.u *{transition:none!important}}
@@ -641,7 +645,7 @@ function maj(){zt=-1e9;document.body.classList.toggle('u-fiche',!!card&&!card.hi
  if(bP){let b=bP.querySelector('.n');if(b)b.remove();if(n.length)bP.append(E('span',{class:'n'},String(n.length)));bP.setAttribute('aria-label',X.projets+(n.length?' ('+n.length+')':''))}
  rappel.hidden=!n.length;rappel.textContent=n.length===1?(n[0].court||n[0].nom):n.length+X.affn;
  bR.hidden=!change();
- if(nomP&&nomP!=='cherche'&&nomP!=='infos'){const s=corps.scrollTop,o=[...corps.querySelectorAll('details')].map(d=>d.open);emplir();corps.querySelectorAll('details').forEach((d,i)=>{d.open=!!o[i]});corps.scrollTop=s}
+ if(nomP&&nomP!=='cherche'&&nomP!=='infos'){const s=corps.scrollTop,o=[...corps.querySelectorAll('details')].map(d=>d.open);emplir();corps.querySelectorAll('details').forEach((d,i)=>{d.open=o[i]===undefined?d.open:o[i]});corps.scrollTop=s}
  cadre();if(c.dessiner)c.dessiner()}
 // le sujet se recentre dans la partie de l'écran que l'interface laisse libre
 function cadre(){if(!c.decaler)return;const W=innerWidth,H=innerHeight;let dx=0,dy=0;const r=e=>e&&!e.hidden&&getComputedStyle(e).display!=='none'?e.getBoundingClientRect():null;
@@ -650,7 +654,7 @@ function cadre(){if(!c.decaler)return;const W=innerWidth,H=innerHeight;let dx=0,
 function ferme(){if(!nomP)return;nomP=null;pan.hidden=true;document.body.classList.remove('u-ouvert');document.querySelectorAll('.u [data-p]').forEach(b=>b.setAttribute('aria-expanded',false));maj()}
 function ouvre(n){if(nomP===n){ferme();return}if(apied)c.pied.sortir();if(c.fermerFiche)c.fermerFiche();nomP=n;pan.hidden=false;document.body.classList.add('u-ouvert');document.querySelectorAll('.u [data-p]').forEach(b=>b.setAttribute('aria-expanded',b.dataset.p===n));pan.querySelector('h2').textContent=X[n];pan.setAttribute('aria-label',X[n]);corps.scrollTop=0;emplir();maj();if(n==='cherche'&&!matchMedia('(pointer:coarse)').matches)corps.querySelector('input').focus()}
 const bouton=(t,f,a)=>E('button',{type:'button',...a,on:{click:f}},t);
-const inter=(r,rond)=>E('button',{type:'button',class:'lg',role:rond?'radio':'switch','aria-checked':String(!!r.get()),on:{click:()=>{r.set(rond?true:!r.get());if(r.voir&&r.get())r.voir();maj()}}},E('span',{class:'t'},r.nom,r.statut?E('small',{},r.statut):null),E('span',{class:rond?'r':'k'}));
+const inter=(r,rond)=>E('button',{type:'button',class:'lg',role:rond?'radio':'switch','aria-checked':String(!!r.get()),on:{click:()=>{r.set(rond?true:!r.get());if(r.voir&&r.get())r.voir();maj()}}},r.couleur?E('i',{style:'background:'+r.couleur}):null,E('span',{class:'t'},r.nom,r.statut?E('small',{},r.statut):null),E('span',{class:rond?'r':'k'}));
 const va=f=>()=>{f();if(tel()||couche())ferme();else maj()};
 function emplir(){corps.replaceChildren();const A=(...k)=>corps.append(...k),T=t=>A(E('h3',{},t));
  if(nomP==='vues'){const g=E('div',{class:'ug'});g.append(bouton(X.ens,va(()=>c.vues.ensemble()),{class:'l'}));if(c.vues.quartier)g.append(bouton(X.quart,va(c.vues.quartier)));if(c.vues.plan)g.append(bouton(X.plan,va(c.vues.plan)));if(c.pied)g.append(bouton(X.pied,()=>marche(),{class:'l'}));A(g);
@@ -659,19 +663,21 @@ function emplir(){corps.replaceChildren();const A=(...k)=>corps.append(...k),T=t
   for(const b of c.vues.plus||[]){T(b.titre);const l=E('div',{class:'ug'});for(const v of b.choix)l.append(bouton(v.nom,()=>{v.aller();if(v.ferme)ferme();else maj()},v.get?{'aria-pressed':String(!!v.get())}:{}));A(l)}}
  if(nomP==='projets'){for(const p of c.projets.filter(p=>!p.groupe))A(inter(p));for(const g of new Set(c.projets.map(p=>p.groupe).filter(Boolean))){T(g);A(E('p',{class:'a'},X.un));const L=c.projets.filter(p=>p.groupe===g);A(inter({nom:c.actuel||X.actuel,get:()=>!L.some(p=>p.get()),set:()=>L.forEach(p=>p.get()&&p.set(false))},true),...L.map(p=>inter(p,true)))}
   if(allumes().length)A(E('div',{style:'margin-top:12px'},bouton(X.tout,()=>{for(const p of c.projets)if(p.get())p.set(false);maj()})))}
- if(nomP==='constr'){if(c.modes){T(X.affich);const g=E('div',{class:'ug',role:'radiogroup','aria-label':X.affich});for(const m of c.modes.liste)g.append(bouton(m.nom,()=>{c.modes.set(m.id);maj()},{role:'radio','aria-checked':String(c.modes.get()===m.id)}));A(g)}
+ if(nomP==='constr'){if(c.modes){T(X.affich);const g=E('div',{class:'ug',role:'radiogroup','aria-label':X.affich});for(const m of c.modes.liste)g.append(bouton(m.nom,()=>{c.modes.set(m.id);maj()},{role:'radio','aria-checked':String(c.modes.get()===m.id)}));A(g);const l=leg();if(l.length)A(E('div',{class:'ulg'},l))}
   for(const r of c.reglages||[])if(!r.replie)(r.max!==undefined?curseur:q=>A(inter(q)))(r);
   if(c.elements&&c.elements.length){T(X.elem);for(const e of c.elements)A(inter(e))}
   const pl=(c.reglages||[]).filter(r=>r.replie);for(const t of new Set(pl.map(r=>r.replie))){const d=E('details',{},E('summary',{},t));for(const r of pl.filter(r=>r.replie===t))d.append(inter(r));A(d)}
   for(const b of c.actions||[]){T(b.titre);const l=E('div',{class:'ug'});for(const v of b.choix)l.append(bouton(v.nom,v.aller));A(l)}}
  if(nomP==='cherche'){const i=E('input',{type:'search',placeholder:c.recherche.indice,'aria-label':c.recherche.indice,autocomplete:'off'}),l=E('div',{});const f=()=>{const q=plat(i.value),L=c.recherche.liste().filter(o=>plat(o.nom+' '+(o.mots||'')+' '+(o.detail||'')).includes(q));l.replaceChildren(...(L.length?L.map(o=>E('button',{type:'button',class:'lg',on:{click:()=>{ferme();o.aller();maj()}}},o.couleur?E('i',{style:'background:'+o.couleur}):null,E('span',{class:'t'},o.nom,o.detail?E('small',{},o.detail):null))):[E('p',{class:'a'},X.rien)]))};i.addEventListener('input',f);A(i,l);f()}
  if(nomP==='infos'){T(X.gestes);const g=E('div',{class:'ui-txt'},E('ul',{},X.g.slice(0,c.sansFiche?3:4).map(t=>E('li',{},t))));A(g);const d=E('div',{class:'ui-txt'}),v=c.infos();if(typeof v==='string')d.innerHTML=v;else d.append(v);A(d)}}
+// légende de l'affichage en cours : cfg.legende = [{modes:[...], liste:[[nom, couleur], ...]}]
+const leg=()=>{const l=c.legende&&c.modes&&c.legende.find(l=>l.modes.includes(c.modes.get()));return l?l.liste.map(([n,k])=>E('span',{},E('i',{style:'background:'+k}),n)):[]};
 function curseur(r){const o=E('b',{},r.texte(r.get())),i=E('input',{type:'range',min:r.min,max:r.max,step:r.pas,'aria-label':r.nom,'aria-valuetext':r.texte(r.get())});i.value=r.get();i.addEventListener('input',()=>{const v=+i.value;o.textContent=r.texte(v);i.setAttribute('aria-valuetext',o.textContent);cancelAnimationFrame(lent);lent=requestAnimationFrame(()=>r.set(v))});i.addEventListener('change',()=>{cancelAnimationFrame(lent);r.set(+i.value);const f=document.activeElement===i,k=[...corps.querySelectorAll('input[type=range]')].indexOf(i);maj();const j=corps.querySelectorAll('input[type=range]')[k];if(f&&j)j.focus({preventScroll:true})});corps.append(E('h3',{},r.nom),E('div',{class:'uc'},E('span',{},r.gauche||''),o),i)}
 // visite à pied : toujours dans le bâtiment complet, l'affichage choisi revient à la sortie
 function marche(){ferme();if(c.fermerFiche)c.fermerFiche();modePied=c.modes&&c.modes.pied&&!c.modes.pied.includes(c.modes.get())?c.modes.get():null;if(modePied!==null)c.modes.set(c.modes.liste[0].id);c.pied.entrer()}
 function surPied(v){if(apied===v)return;apied=v;document.body.classList.toggle('u-pied',v);quit.hidden=!v;aide.hidden=!v;if(!v&&modePied!==null){const m=modePied;modePied=null;c.modes.set(m)}maj()}
 // présentation : chaque étape repart de l'état d'ouverture, on peut donc avancer et reculer librement
-function etape(i){const L=c.presentation;pas=Math.max(0,Math.min(L.length-1,i));const s=L[pas];pose(init);s.faire();pres.querySelector('h2').textContent=s.titre;pres.querySelector('p').textContent=typeof s.texte==='function'?s.texte():s.texte;pres.querySelector('.av i').style.width=(pas+1)/L.length*100+'%';pres.querySelector('.bt span').textContent=(pas+1)+' / '+L.length;pres.querySelector('.pr').disabled=!pas;pres.querySelector('.s').textContent=pas===L.length-1?X.fin:X.suiv;maj()}
+function etape(i){const L=c.presentation;pas=Math.max(0,Math.min(L.length-1,i));const s=L[pas];pose(init);s.faire();pres.querySelector('h2').textContent=s.titre;pres.querySelector('p').textContent=typeof s.texte==='function'?s.texte():s.texte;{let d=pres.querySelector('.ulg');if(!d){d=E('div',{class:'ulg'});pres.querySelector('p').after(d)}const l=leg();d.replaceChildren(...l);d.hidden=!l.length}pres.querySelector('.av i').style.width=(pas+1)/L.length*100+'%';pres.querySelector('.bt span').textContent=(pas+1)+' / '+L.length;pres.querySelector('.pr').disabled=!pas;pres.querySelector('.s').textContent=pas===L.length-1?X.fin:X.suiv;maj()}
 function presenter(){ferme();if(apied)c.pied.sortir();if(c.fermerFiche)c.fermerFiche();if(typeof c.presentation==='function'){c.presentation();return}garde=photo();document.body.classList.add('u-pres');pres.hidden=false;etape(0);pres.querySelector('.s').focus({preventScroll:true})}
 function finPres(){if(pas<0)return;pas=-1;pres.hidden=true;document.body.classList.remove('u-pres');pose(garde);c.vues.ensemble();relire();maj()}
 function reinit(){ferme();if(pas>=0){pas=-1;pres.hidden=true;document.body.classList.remove('u-pres')}if(apied)c.pied.sortir();if(c.fermerFiche)c.fermerFiche();pose(init);c.vues.ensemble();relire();maj()}
@@ -3573,13 +3579,18 @@ window.__walkTick = dt => {
   VIEWS.dessus = { pos: W(62, 22.4, 215), tgt: W(62, 22, 0) };
   const vers = p => { goView('aerienne'); const v = VIEWS.aerienne, d = v.pos.clone().sub(v.tgt).normalize().multiplyScalar(75); tween = { t: 0, dur: 1.5, p0: camera.position.clone(), t0: controls.target.clone(), p1: p.clone().add(d), t1: p.clone() }; };
   // ossature seule : poteaux et poutres de la maquette de l'architecte (classe « conc »), sur fond sombre ; le reste garde son état
-  let oss = false, fond = null, vu = 1; const isoler = v => { if (v === oss) return; if (v){ for (const m of PACKM) if (m.userData.c === 'conc') m.layers.enable(30); scene.traverse(o => { if (o.isLight) o.layers.enable(30); }); fond = scene.background; scene.background = new THREE.Color(0x1c1a18); vu = camera.layers.mask; camera.layers.set(30); } else { scene.background = fond; camera.layers.mask = vu; } oss = v; document.body.classList.toggle('seule', v); renderer.shadowMap.needsUpdate = true; if (window.__kick) window.__kick(); };
+  const PLEIN = { conc: 1, core: 1, stair: 1 }, VOILE = { slab: 1, wall: 1, wallA1: 1, wallC: 1 }, fantome = new THREE.MeshStandardMaterial({ color: 0x9fb0bd, transparent: true, opacity: .12, depthWrite: false, side: THREE.DoubleSide, roughness: 1, envMapIntensity: 0 }); let rendre = [];
+  // planchers : seulement ceux des bâtiments (au droit des poteaux et des poutres), sans le parvis ni les trottoirs que la même classe contient
+  const dedans = new Set(), CASE = 3; for (const m of PACKM) if (m.userData.c === 'conc' || m.userData.c === 'wall' || m.userData.c === 'wallA1' || m.userData.c === 'wallC'){ const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++){ const a = Math.round(p.getX(i) / CASE), b = Math.round(p.getZ(i) / CASE); for (let u = -1; u < 2; u++) for (let w = -1; w < 2; w++) dedans.add((a + u) + '/' + (b + w)); } }
+  const planchers = m => { if (m.userData.plan) return m.userData.plan; const g = m.geometry, p = g.attributes.position, ix = g.index.array, k = []; for (let i = 0; i < ix.length; i += 3){ const X = [0, 1, 2].map(j => p.getX(ix[i + j])), Z = [0, 1, 2].map(j => p.getZ(ix[i + j])); let ok = true; for (const [q, r, s] of [[1, 0, 0], [0, 1, 0], [0, 0, 1], [.5, .5, 0], [0, .5, .5], [.5, 0, .5], [.34, .33, .33]]) if (!dedans.has(Math.round((X[0] * q + X[1] * r + X[2] * s) / CASE) + '/' + Math.round((Z[0] * q + Z[1] * r + Z[2] * s) / CASE))) ok = false; if (ok) k.push(ix[i], ix[i + 1], ix[i + 2]); } const n = new THREE.BufferGeometry(); n.setAttribute('position', p); if (g.attributes.normal) n.setAttribute('normal', g.attributes.normal); n.setIndex(k); if (!g.attributes.normal) n.computeVertexNormals(); return m.userData.plan = n; };
+  let oss = false, fond = null, vu = 1; const isoler = v => { if (v === oss) return; if (!v){ for (const [m, a, b, g] of rendre){ m.material = a; m.castShadow = b; m.geometry = g; } rendre = []; }
+    if (v){ for (const m of PACKM){ const c = m.userData.c; if (PLEIN[c] || VOILE[c]) m.layers.enable(30); if (VOILE[c]){ rendre.push([m, m.material, m.castShadow, m.geometry]); if (c === 'slab' && m.geometry.index) m.geometry = planchers(m); m.material = fantome; m.castShadow = false; } } scene.traverse(o => { if (o.isLight) o.layers.enable(30); }); fond = scene.background; scene.background = new THREE.Color(0x1c1a18); vu = camera.layers.mask; camera.layers.set(30); } else { scene.background = fond; camera.layers.mask = vu; } oss = v; document.body.classList.toggle('seule', v); renderer.shadowMap.needsUpdate = true; if (window.__kick) window.__kick(); };
   { const g0 = goView, w0 = walkStart; goView = (n, k) => { isoler(false); g0(n, k); }; walkStart = () => { isoler(false); w0(); }; }
   const futs = [...document.querySelectorAll('#views [data-fut]')].filter(b => b.dataset.fut !== 'aucun').map(b => ({ id: b.dataset.fut, nom: b.textContent.trim(), statut: L('À l’étude, hors permis actuel', 'Under study, outside the current permit') }));
   const vue = k => ({ nom: txt(`#views [data-view=${k}]`), aller: () => goView(k) });
   const bascule = (id, nom, get, bt) => ({ id, nom, get, set: v => { if (get() !== v) $(bt).click(); } });
   const etages = [...document.querySelectorAll('#lvlChips .btn')].map((b, i) => ({ nom: b.firstChild.textContent, detail: txt('#views [data-view=eclate]'), aller: () => { goView('eclate'); setIso(i); } }));
-  UIC.monter({ langue: en ? 'en' : 'fr', nom: 'Docks des Alcools', seuls: ['ossature'], ville: L('Saint-Denis, livraison 2029', 'Saint-Denis, delivery 2029'), credit: '', sansFiche: true, actuel: txt('#views [data-fut=aucun]'),
+  UIC.monter({ langue: en ? 'en' : 'fr', nom: 'Docks des Alcools', seuls: ['ossature'], legende: [{ modes: ['ossature'], liste: [[L('Poteaux, poutres, noyaux et escaliers', 'Columns, beams, cores and stairs'), '#d9d3c4'], [L('Planchers et murs porteurs', 'Floors and load-bearing walls'), '#7f97ab']] }], ville: L('Saint-Denis, livraison 2029', 'Saint-Denis, delivery 2029'), credit: '', sansFiche: true, actuel: txt('#views [data-fut=aucun]'),
     dessiner: () => window.__kick && window.__kick(), decaler: (x, y) => { ox = x; oy = y; applyOffset(); if (window.__kick) window.__kick(false); },
     camera: () => { const t = controls.target, d = camera.position.clone().sub(t), r = d.length(); d.normalize(); return [t.x, t.y, t.z, r, d.x, d.y, d.z]; }, enMouvement: () => !!tween || !!document.getElementById('loader'),
     nord: () => $('#compass').dispatchEvent(new MouseEvent('click', { bubbles: false })), boussole: $('#compass'),
